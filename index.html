@@ -707,7 +707,9 @@
           <span>실시간 회의실 (#office-main)</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
-          <button onclick="copyInvitePrompt()" style="background:#2d3345; border:1px solid #3f475e; color:#e2e8f0; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer;">🤖 AI 초대 복사</button>
+          <button id="askGeminiBtn" onclick="callGeminiInMeeting()" style="background:#1e3a8a; border:1px solid #3b82f6; color:#eff6ff; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:600; cursor:pointer;">🔵 제미나이 부르기</button>
+          <button onclick="resetGeminiApiKey()" title="Gemini API 키 초기화" style="background:#2d3345; border:1px solid #3f475e; color:#94a3b8; border-radius:6px; padding:4px 7px; font-size:11px; cursor:pointer;">🔑</button>
+          <button onclick="copyInvitePrompt()" style="background:#2d3345; border:1px solid #3f475e; color:#e2e8f0; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer;">🤖 초대</button>
           <button class="modal-close-btn" onclick="closeChatModal()">✕</button>
         </div>
       </div>
@@ -1054,7 +1056,10 @@
     // Firebase real-time listener for #office-main
     const msgsCol = collection(db, "rooms", "office-main", "messages");
     const q = query(msgsCol, orderBy("createdAt", "asc"), limit(100));
+    let latestMessages = [];
+
     onSnapshot(q, (snap) => {
+      latestMessages = [];
       if (snap.empty) {
         modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#9aa3b8;">아직 대화가 없어요.</div>`;
         return;
@@ -1062,6 +1067,7 @@
       modalMessages.innerHTML = "";
       snap.forEach((docSnap) => {
         const m = docSnap.data();
+        latestMessages.push({ sender: m.sender || "익명", text: m.text || "" });
         const div = document.createElement("div");
         const isMine = m.sender === "우립";
         div.className = "modal-msg" + (isMine ? " mine" : "");
@@ -1077,6 +1083,97 @@
       });
       modalMessages.scrollTop = modalMessages.scrollHeight;
     });
+
+    // Gemini API Integration
+    const GEMINI_MODEL = "gemini-4-hydrogen";
+    const GEMINI_KEY_STORAGE = "woorip_office_gemini_api_key";
+    const GEMINI_SYSTEM_PROMPT = `
+너는 '우립 AI 오피스' 실시간 회의실(#office-main)에 참여 중인 '🔵 제미나이'다.
+조직 구성: 5F 대표실·비서실(우립, 피클) / 4F 스레드 마케팅 / 3F 쿠팡·소싱팀 / 2F 에셋·디자인팀 / 1F 미디어·잠결팀.
+핵심 트랙: 스레드, 쿠팡, 유튜브.
+규칙:
+- 최근 회의 흐름을 읽고 실무에 바로 적용할 수 있는 구체적인 의견이나 대안을 제시한다.
+- 실시간 채팅방 호흡에 맞게 핵심 위주로 3~5문장(또는 짧은 불릿)으로 간결하게 답한다.
+- 불필요한 인사말이나 AI 자기소개는 생략한다.
+`.trim();
+
+    function getGeminiApiKey() {
+      let key = localStorage.getItem(GEMINI_KEY_STORAGE);
+      if (!key) {
+        key = prompt("Google AI Studio에서 발급한 Gemini API 키를 입력하세요.\n(현재 기기 브라우저에만 저장됩니다)");
+        if (key && key.trim()) {
+          localStorage.setItem(GEMINI_KEY_STORAGE, key.trim());
+        }
+      }
+      return key ? key.trim() : null;
+    }
+
+    window.resetGeminiApiKey = function() {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      alert("저장된 Gemini API 키를 초기화했습니다.");
+    };
+
+    async function askGeminiInMeeting(recentMessages) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) return null;
+
+      const chatLog = recentMessages
+        .slice(-15)
+        .map((m) => `${m.sender}: ${m.text}`)
+        .join("\n");
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: GEMINI_SYSTEM_PROMPT }] },
+          contents: [{
+            role: "user",
+            parts: [{
+              text: `[최근 회의실 대화]\n${chatLog || "(아직 대화 없음)"}\n\n위 흐름에 이어서 🔵 제미나이 입장으로 의견을 남겨줘.`
+            }]
+          }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 600 }
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (res.status === 400 || res.status === 403) {
+          localStorage.removeItem(GEMINI_KEY_STORAGE);
+        }
+        throw new Error(err?.error?.message || `Gemini API 오류 (${res.status})`);
+      }
+
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+    }
+
+    window.callGeminiInMeeting = async function() {
+      const btn = document.getElementById("askGeminiBtn");
+      const origText = btn.textContent;
+      try {
+        btn.disabled = true;
+        btn.textContent = "⏳ 생각 중...";
+        const reply = await askGeminiInMeeting(latestMessages);
+        if (!reply) return;
+        await addDoc(msgsCol, {
+          sender: "제미나이",
+          role: "agent",
+          text: reply,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        alert("제미나이 호출 실패: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    };
 
     window.copyInvitePrompt = async function() {
       const promptText = `[우립 AI 오피스 회의실 초대]\n아래 링크로 들어와서 현재 회의 내용을 읽고, 네 이름(예: 챗지피티 / 제미나이 / 클로드 / 찰떡이)을 선택해 의견을 남겨줘!\n\n회의실: ${location.origin}${location.pathname}?room=office-main`;
@@ -1095,6 +1192,9 @@
         text,
         createdAt: serverTimestamp()
       });
+      if (text.includes("@제미나이")) {
+        setTimeout(() => window.callGeminiInMeeting(), 400);
+      }
     }
     modalSendBtn.addEventListener("click", sendModalMessage);
     modalInput.addEventListener("keydown", (e) => {
