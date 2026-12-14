@@ -84,6 +84,26 @@
       gap: 12px;
     }
 
+    /* Unified dashboard CTA */
+    .dash-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #21160a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 18px -10px rgba(217, 119, 6, 0.8);
+      border: 1px solid #eab308;
+    }
+    .dash-cta .dc-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .dash-cta .dc-ic { font-size: 20px; }
+    .dash-cta .dc-t { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
+    .dash-cta .dc-s { font-size: 11px; font-weight: 600; opacity: 0.78; }
+    .dash-cta .dc-go { font-size: 12px; font-weight: 800; white-space: nowrap; background: rgba(0,0,0,0.12); padding: 5px 9px; border-radius: 999px; }
+
     /* Office Header Card */
     .office-header {
       background: var(--header-bg);
@@ -614,6 +634,18 @@
         <div class="time-stamp" id="liveClock">기준 시각 12.13 12:15:00</div>
       </div>
     </div>
+
+    <!-- Unified dashboard CTA -->
+    <a class="dash-cta" href="dashboard.html">
+      <span class="dc-left">
+        <span class="dc-ic">📊</span>
+        <span>
+          <div class="dc-t">통합 수익·성과 대시보드</div>
+          <div class="dc-s">수익현황 · 스레드 · 티스토리 · 유튜브 · 경품 한 화면</div>
+        </span>
+      </span>
+      <span class="dc-go">열기 →</span>
+    </a>
 
     <!-- 3 Stat Cards -->
     <div class="stats-row">

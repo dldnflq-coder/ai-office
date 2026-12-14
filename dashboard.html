@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="우립 통합 수익·성과 대시보드 — 수익현황·스레드·티스토리·유튜브·경품을 한 화면에서. 찰떡이·제미나이 분석 연동." />
+<title>우립 통합 수익·성과 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1e9; --surface:#fffdf7; --surface2:#faf6ec; --ink:#171b21; --ink2:#414b59; --muted:#7b8694;
+  --line:#e5ded0; --line2:#efe9db;
+  --navy:#18202f; --navy2:#111827;
+  --mint:#0e7c66; --mintbg:#dcf1e9;
+  --gold:#a26600; --goldbg:#f8e9c6;
+  --amber:#8a5a00; --amberbg:#fbeecd;
+  --rose:#b3261e; --rosebg:#fbe3e0;
+  --gray:#7b8694; --graybg:#eef0f2;
+  --shadow:0 1px 2px rgba(20,25,35,.05), 0 14px 34px -26px rgba(20,25,35,.45);
+  --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#0a0e14; --surface:#111821; --surface2:#0e141c; --ink:#eaf0f7; --ink2:#b3c0cf; --muted:#7d8b9c;
+  --line:#1e2833; --line2:#17202a;
+  --navy:#0a0e14; --navy2:#070a0f;
+  --mint:#43e0a1; --mintbg:#10281f;
+  --gold:#f2b544; --goldbg:#33260f;
+  --amber:#f5c04a; --amberbg:#2d2410;
+  --rose:#ff8172; --rosebg:#2e1512;
+  --gray:#75828f; --graybg:#1a222c;
+  --shadow:0 1px 0 rgba(255,255,255,.02), 0 24px 48px -36px #000;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0e14; --surface:#111821; --surface2:#0e141c; --ink:#eaf0f7; --ink2:#b3c0cf; --muted:#7d8b9c;
+    --line:#1e2833; --line2:#17202a;
+    --navy:#0a0e14; --navy2:#070a0f;
+    --mint:#43e0a1; --mintbg:#10281f;
+    --gold:#f2b544; --goldbg:#33260f;
+    --amber:#f5c04a; --amberbg:#2d2410;
+    --rose:#ff8172; --rosebg:#2e1512;
+    --gray:#75828f; --graybg:#1a222c;
+    --shadow:0 1px 0 rgba(255,255,255,.02), 0 24px 48px -36px #000;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  font-size:15px;line-height:1.55;letter-spacing:-0.01em;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+a{color:inherit}
+.num{font-family:"Barlow Condensed","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 14px}
+
+/* ---------- header ---------- */
+.top{
+  background:
+    radial-gradient(1100px 240px at 92% -30%, rgba(240,180,70,.20), transparent 62%),
+    linear-gradient(180deg, var(--navy) 0%, var(--navy2) 100%);
+  color:#fff;padding:18px 0 0;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.top-in{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;gap:11px;align-items:center;min-width:0}
+.mark{
+  width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(160deg,#2b3750,#1b2434);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px -10px #000;
+}
+.eyebrow{font-size:10px;letter-spacing:.16em;color:#93a4bd;font-weight:700;margin-bottom:2px}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stamp{font-size:11px;color:#9fb0c7;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:5px 9px;border-radius:999px}
+.stamp b{color:#fff;font-weight:600}
+.ghost-btn{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;
+  width:32px;height:32px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1
+}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:12px 14px 12px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{
+  flex:0 0 auto;text-decoration:none;font-size:12px;font-weight:600;color:#cfdaea;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  padding:6px 11px;border-radius:999px;white-space:nowrap
+}
+.nav a:hover{background:rgba(255,255,255,.14)}
+.nav a.key{color:#0f1520;background:#f0b429;border-color:#f0b429}
+
+/* ---------- layout ---------- */
+main{display:flex;flex-direction:column;gap:16px;padding-top:16px}
+section.block{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 0;flex-wrap:wrap}
+.block-head h2{font-size:15px;margin:0;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.block-head .sub{font-size:11.5px;color:var(--muted);font-weight:500}
+.block-body{padding:12px 16px 16px}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;
+  position:relative;overflow:hidden;box-shadow:var(--shadow)
+}
+.kpi:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gray);opacity:.55}
+.kpi.money:after{background:var(--gold)}
+.kpi.pipe:after{background:var(--mint)}
+.kpi.prize:after{background:#6d76e8}
+.kpi.yt:after{background:#e0524a}
+.kpi.th:after{background:#3b82f6}
+.kpi .k-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.01em}
+.kpi .k-value{font-size:30px;font-weight:700;line-height:1.15;margin-top:2px;display:flex;align-items:baseline;gap:3px}
+.kpi .k-value small{font-size:14px;font-weight:600;color:var(--ink2);letter-spacing:0}
+.kpi .k-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.diag{
+  margin-top:12px;background:var(--surface2);border:1px dashed var(--line);border-radius:12px;
+  padding:11px 13px;font-size:13px;color:var(--ink2);display:flex;gap:9px;align-items:flex-start
+}
+.diag b{color:var(--ink)}
+.diag .ic{flex:0 0 auto}
+
+/* ---------- revenue ---------- */
+.rev-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.rev-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rev{border:1px solid var(--line);border-radius:13px;padding:12px 13px;background:var(--surface2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.rev-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rev-name{font-weight:800;font-size:13.5px;letter-spacing:-.02em}
+.rev-amt{font-size:19px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.live{color:var(--mint);background:var(--mintbg)}
+.chip.review{color:var(--amber);background:var(--amberbg)}
+.chip.wait{color:var(--gray);background:var(--graybg)}
+.chip.stop{color:var(--rose);background:var(--rosebg)}
+.rev-detail{font-size:12px;color:var(--ink2);line-height:1.5}
+.rev-next{font-size:11.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+.rev-next b{color:var(--ink2);font-weight:700}
+.prog{height:6px;border-radius:999px;background:var(--line2);overflow:hidden;margin:2px 0 1px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e8a33d);width:0}
+.prog-txt{font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* ---------- channels ---------- */
+.ch-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:820px){.ch-grid{grid-template-columns:1.25fr .75fr}}
+.ch{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--surface2);min-width:0}
+.ch-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.ch-name{font-weight:800;font-size:13.5px}
+.ch-handle{font-size:11px;color:var(--muted);font-family:"Barlow Condensed",monospace;letter-spacing:.02em}
+.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.mrow .m{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:7px 8px}
+.mrow .m .v{font-size:19px;font-weight:700;line-height:1.1}
+.mrow .m .l{font-size:10px;color:var(--muted);font-weight:600}
+.bars{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1fr) 84px 34px;gap:7px;align-items:center;font-size:11px}
+.bar-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.bar-track{height:7px;background:var(--line2);border-radius:999px;overflow:hidden}
+.bar-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#6d76e8)}
+.bar-row.info .bar-fill{background:linear-gradient(90deg,#0e7c66,#43b98f)}
+.bar-val{text-align:right;font-weight:700;color:var(--ink)}
+.insight{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.plist{display:flex;flex-direction:column;gap:7px}
+.pitem{display:flex;gap:8px;align-items:flex-start;font-size:12px;text-decoration:none;line-height:1.45}
+.pitem .no{flex:0 0 18px;height:18px;border-radius:5px;background:var(--line2);color:var(--ink2);font-size:10px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.pitem .tt{color:var(--ink);font-weight:600}
+.pitem .dd{color:var(--muted);font-size:10.5px}
+.pitem:hover .tt{text-decoration:underline}
+
+/* ---------- giveaways ---------- */
+.gg-sum{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.tab{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
+.g-list{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line2)}
+.g-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line2);align-items:start}
+.g-row:last-child{border-bottom:0}
+.dday{text-align:center;border-radius:9px;padding:5px 2px;background:var(--graybg);color:var(--ink2);font-weight:800;font-size:11px;line-height:1.2}
+.dday .n{display:block;font-size:16px;font-weight:700}
+.dday.soon{background:var(--amberbg);color:var(--amber)}
+.dday.today{background:var(--rosebg);color:var(--rose)}
+.dday.done{background:var(--graybg);color:var(--muted)}
+.dday.none{background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:9.5px;font-weight:700}
+.g-ev{font-weight:700;font-size:13px;line-height:1.35;letter-spacing:-.01em}
+.g-meta{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45}
+.g-meta b{color:var(--ink2);font-weight:600}
+.tag{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:5px;margin-right:4px;vertical-align:1px}
+.tag.done{background:var(--mintbg);color:var(--mint)}
+.tag.manual{background:var(--goldbg);color:var(--gold)}
+.tag.off{background:var(--graybg);color:var(--muted)}
+
+/* ---------- schedule ---------- */
+.sch{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.sch{grid-template-columns:1fr 1fr}}
+.day{border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--surface2);min-width:0}
+.day-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.day-h .d{font-weight:800;font-size:13px}
+.day-h .c{font-size:10.5px;color:var(--muted)}
+.tl{display:flex;flex-direction:column;gap:0}
+.tl-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:9px;padding:6px 0;position:relative}
+.tl-row .tm{font-size:11.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.tl-row .tt{font-size:12.5px;line-height:1.4;color:var(--ink)}
+.tl-row .ow{font-size:10.5px;color:var(--muted)}
+.tl-row.done .tt{color:var(--ink2)}
+.tl-row.hold .tt{color:var(--rose)}
+.tl-row.doing .tt{color:var(--mint);font-weight:700}
+.st{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gray);margin-right:5px;vertical-align:1px}
+.st.done{background:var(--mint)}
+.st.hold{background:var(--rose)}
+.st.doing{background:var(--gold)}
+.st.planned{background:var(--gray)}
+
+/* ---------- AI ---------- */
+.btn-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.btn{
+  border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+  padding:9px 13px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;text-decoration:none;line-height:1.2
+}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:#18202f;color:#fff;border-color:#18202f}
+[data-theme="dark"] .btn.primary{background:#eaf0f7;color:#0a0e14;border-color:#eaf0f7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{background:#eaf0f7;color:#0a0e14;border-color:#eaf0f7}}
+.btn.gold{background:var(--goldbg);border-color:var(--goldbg);color:var(--gold)}
+.members{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+.mem{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:var(--surface2);color:var(--ink2)}
+.mem b{color:var(--ink)}
+.feed{display:flex;flex-direction:column;gap:9px}
+.msg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);cursor:pointer}
+.msg-h{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.who{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--graybg);color:var(--ink2)}
+.who.pickle{background:var(--mintbg);color:var(--mint)}
+.who.chal{background:#e8e6fb;color:#4b3fbd}
+.who.gem{background:#e2edfd;color:#1f6fd0}
+[data-theme="dark"] .who.chal{background:#241f45;color:#b9b0ff}
+[data-theme="dark"] .who.gem{background:#132a45;color:#7fb6ff}
+.msg-t{font-size:10.5px;color:var(--muted);margin-left:auto}
+.msg-b{font-size:12.5px;color:var(--ink2);white-space:pre-wrap;line-height:1.55;max-height:4.9em;overflow:hidden;position:relative}
+.msg.open .msg-b{max-height:none}
+.msg-b:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.6em;background:linear-gradient(transparent,var(--surface2))}
+.msg.open .msg-b:after{display:none}
+.more{font-size:10.5px;color:var(--muted);margin-top:5px}
+.feed-empty{font-size:12px;color:var(--muted);padding:8px 0}
+
+/* ---------- footer ---------- */
+.foot{margin-top:6px;padding:14px 4px 0;font-size:11px;color:var(--muted);line-height:1.6}
+.foot b{color:var(--ink2)}
+.foot ul{margin:6px 0 0;padding-left:16px}
+.toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:#18202f;color:#fff;font-size:12.5px;font-weight:600;padding:10px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:99;box-shadow:0 12px 30px -12px #000;max-width:90vw;white-space:nowrap
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <div class="mark">📊</div>
+      <div>
+        <div class="eyebrow">WOORIP · EARNINGS CONTROL ROOM</div>
+        <h1>통합 수익·성과 대시보드</h1>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="stamp">최종 갱신 <b id="stamp">—</b></div>
+      <button class="ghost-btn" id="themeBtn" title="라이트/다크 전환" aria-label="테마 전환">◐</button>
+    </div>
+  </div>
+  <nav class="wrap nav">
+    <a href="./">🏢 AI 오피스</a>
+    <a href="https://www.threads.com/@tyyyyydhdh" target="_blank" rel="noopener">🧵 스레드</a>
+    <a href="https://zzin-items.tistory.com/" target="_blank" rel="noopener">📝 티스토리</a>
+    <a href="https://www.youtube.com/@RobloxVaultOfficial/shorts" target="_blank" rel="noopener">▶ 로블록스 쇼츠</a>
+    <a class="key" href="./dashboard.json" target="_blank" rel="noopener">{ } 원본 JSON</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- KPI -->
+  <div class="kpis" id="kpis"></div>
+  <div class="diag" id="diag"></div>
+
+  <!-- 수익 -->
+  <section class="block">
+    <div class="block-head">
+      <h2>💰 수익 파이프라인 <span class="sub" id="revSub"></span></h2>
+      <span class="sub">확정 0원 · 개통 전 6개</span>
+    </div>
+    <div class="block-body">
+      <div class="rev-grid" id="revGrid"></div>
+    </div>
+  </section>
+
+  <!-- 채널 -->
+  <section class="block">
+    <div class="block-head">
+      <h2>📡 채널별 성과</h2>
+      <span class="sub">숫자는 채널 화면에서 직접 확인한 값</span>
+    </div>
+    <div class="block-body">
+      <div class="ch-grid">
+        <div class="ch" id="chThreads"></div>
+        <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+          <div class="ch" id="chTistory"></div>
+          <div class="ch" id="chYt"></div>
+          <div class="ch" id="chJam"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 경품 -->
+  <section class="block">
+    <div class="block-head">
+      <h2>🎁 경품·퀴즈 응모 현황</h2>
+      <span class="sub" id="ggSub"></span>
+    </div>
+    <div class="block-body">
+      <div class="gg-sum" id="ggSum"></div>
+      <div class="g-list" id="ggList"></div>
+      <div class="insight" id="ggNote"></div>
+    </div>
+  </section>
+
+  <!-- 일정 -->
+  <section class="block">
+    <div class="block-head">
+      <h2>🗓 오늘 · 내일</h2>
+      <span class="sub">예약된 자동 실행 포함</span>
+    </div>
+    <div class="block-body">
+      <div class="sch">
+        <div class="day" id="dayToday"></div>
+        <div class="day" id="dayTomorrow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI -->
+  <section class="block">
+    <div class="block-head">
+      <h2>🧠 찰떡이 · 제미나이 분석 연동</h2>
+      <span class="sub" id="aiSub">회의실 #office-main 실시간</span>
+    </div>
+    <div class="block-body">
+      <div class="members" id="members"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="copyGpt">📋 찰떡이(ChatGPT) 프롬프트+데이터 복사</button>
+        <button class="btn gold" id="copyGem">🤖 제미나이(Gemini) 프롬프트 복사</button>
+        <a class="btn" id="roomLink" href="#" target="_blank" rel="noopener">🏢 오피스 회의실 열기</a>
+        <button class="btn" id="copyJson">{} JSON 주소 복사</button>
+        <button class="btn" id="refreshFeed">↻ 새로고침</button>
+      </div>
+      <div class="feed" id="feed"><div class="feed-empty">회의실 메시지를 불러오는 중…</div></div>
+      <div class="more" id="feedNote"></div>
+    </div>
+  </section>
+
+  <!-- 다음 할 일 -->
+  <section class="block">
+    <div class="block-head"><h2>✅ 다음 할 일</h2><span class="sub">누가 하는지까지</span></div>
+    <div class="block-body"><div class="g-list" id="tasks"></div></div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</main>
+
+<div class="toast" id="toast">복사했어요</div>
+
+<script id="dash-data" type="application/json">{"schema":"woorip-unified-dashboard/1","owner":{"name":"이우립","handle":"@leeulib2","timezone":"Asia/Seoul"},"generated_at":"2026-12-14T22:58:00+09:00","generated_by":"피클 (우립 AI 오피스 부대표)","data_as_of":{"threads":"2026-12-14 21:45 KST","tistory":"2026-12-14 13:53 KST (방문 통계 기준)","youtube_roblox":"2026-12-14 22:2x KST (1호 게시 2시간 시점)","giveaways":"2026-12-14 23:0x KST (밤 11번째 응모까지)","revenue_platforms":"2026-12-14 KST (텐핑 유효클릭은 전일 기준)"},"purpose":"수익현황·스레드·티스토리·유튜브·경품을 한 화면에서 보고, 찰떡이(ChatGPT)·제미나이(Gemini)가 같은 숫자로 분석하도록 만든 단일 진실 원천(Single Source of Truth).","summary":{"confirmed_revenue_krw":0,"revenue_pipeline_count":6,"giveaway_entries_total":14,"giveaway_manual_pending":1,"youtube_views_total":1100,"threads_views_30d":658,"threads_followers":0,"tistory_posts":3,"threads_posts":14,"days_since_start":6,"headline":"확정 수익은 아직 0원. 6개 파이프라인이 모두 '개통 전'이고, 지금 병목은 수익 설정이 아니라 트래픽(스레드 팔로워 0명)."},"revenue":{"confirmed_krw":0,"pipeline_count":6,"note":"금액은 모두 '확인된 값'. 수수료·정산은 각 플랫폼 화면에서 확인한 0원이며 추정치를 넣지 않았다.","sources":[{"id":"coupang_partners","name":"쿠팡 파트너스","status":"가동","status_key":"live","amount_krw":0,"detail":"파트너스 ID AF2105168. 스레드 상품 글 10편 + 링크 모음 페이지(zzin-items) 11개 항목에 단축 링크 게시. 최종 승인 조건은 누적 판매 15만 원.","progress":{"label":"최종 승인까지","current_krw":0,"target_krw":150000},"next":"조회가 붙는 글 3개를 먼저 만들고, 3~5만 원대 중가 생활템을 섞어 승인 금액을 채운다.","link":"https://partners.coupang.com"},{"id":"tenping","name":"텐핑 (Tistory 본문 광고)","status":"연동 완료","status_key":"live","amount_krw":0,"detail":"티스토리 1~3호 본문 중간에 텐핑 광고 지면 삽입 완료. 전일 기준 유효 클릭 0, 수익 0원.","next":"조회 100회/일을 넘겨야 클릭이 생긴다. 4·5호 발행 뒤 유입 키워드(전기요 전기세·난방템)로 검색 유입을 만든다.","link":"https://zzin-items.tistory.com"},{"id":"adpick","name":"애드픽 (Adpick)","status":"가입 완료","status_key":"live","amount_krw":0,"detail":"가입 완료, 수익 0원. 아직 링크·콘텐츠 배치 없음.","next":"쿠팡과 겹치지 않는 CPA 상품 1~2개를 골라 티스토리 4·5호 하단에 붙인다.","link":"https://adpick.co.kr"},{"id":"designhub","name":"미리캔버스 디자인허브","status":"심사 대기 20/20","status_key":"review","amount_krw":0,"detail":"계정 zzinitems. 초기 20개 슬롯 전량(20/20) 제출 완료, 심사 대기 중. 판매 0원.","next":"심사 결과 확인 후 통과분의 다운로드·판매 추이를 보고 2차 슬롯을 채운다.","link":"https://www.miricanvas.com/designhub"},{"id":"youtube_roblox","name":"유튜브 The Roblox Vault","status":"수익화 요건 미달","status_key":"wait","amount_krw":0,"detail":"쇼츠 2편 공개(12/14). 구독 5명·시청시간 요건 미달로 광고 수익 0원.","next":"24~28초 무료 아이템 포맷으로 편당 조회를 만들고, 3호는 '3 ROBLOX ITEMS NOBODY CAN WEAR'.","link":"https://www.youtube.com/@RobloxVaultOfficial/shorts"},{"id":"youtube_jamgyeol","name":"유튜브 잠결","status":"중단","status_key":"stop","amount_krw":0,"detail":"12/14 13:20 대표 지시로 완전 스톱. 신규 업로드·분석 안건에서 제외. 광고 수익 0원.","next":"재개 지시가 있을 때만 다룬다.","link":"https://www.youtube.com/@jamgyeol_sleep"}]},"channels":[{"id":"threads","name":"스레드","handle":"@tyyyyydhdh","label":"광고지만 찐꿀템만","status":"가동 (하루 3회 소통)","url":"https://www.threads.com/@tyyyyydhdh","metrics":{"views_30d":658,"viewers_30d":573,"reactions_30d":22,"followers":0,"profile_link_clicks_30d":1,"posts_total":14,"comments_today":18,"linkpage_items":11},"trend":"12/13 21:40 331회 → 12/14 21:45 658회 (24시간에 약 2배)","history":[{"at":"12-12 23:10","views":108},{"at":"12-13 09:40","views":183},{"at":"12-13 15:00","views":304},{"at":"12-13 21:40","views":331},{"at":"12-14 09:52","views":592},{"at":"12-14 21:45","views":658}],"top_posts":[{"title":"생활꿀팁 3가지 (링크 없는 정보글)","views":56,"type":"정보글"},{"title":"워밍업 질문글","views":36,"type":"워밍업"},{"title":"테일러 푸룬 딥워터 12,850원","views":23,"type":"상품"},{"title":"농심 사리곰탕면 15개 12,420원","views":18,"type":"상품"},{"title":"모위 생연어 500g 21,480원","views":10,"type":"상품"},{"title":"코멧 차렵이불 19,990원","views":9,"type":"상품"},{"title":"홈플래닛 가습기 4L","views":9,"type":"상품"},{"title":"아몬드 크리스마스 쿠키 14,900원","views":6,"type":"상품"},{"title":"한일의료기 전기요","views":5,"type":"상품"},{"title":"다향 훈제오리 500g","views":4,"type":"상품"},{"title":"가습기·단열템 정보글","views":3,"type":"정보글"},{"title":"오뚜기 진라면 40개 23,760원","views":3,"type":"상품"},{"title":"아우라 섬유향수","views":3,"type":"상품"},{"title":"포스트 그래놀라","views":2,"type":"상품"}],"insight":"링크 없는 정보글이 상품글보다 2~20배 빨리 읽힌다. 반응 22건은 전부 내 답글·내 좋아요 몫이고, 외부 시청자 답글은 0이다.","audience":"대한민국 92% / 미국 3% / 호주·일본·이란 1%씩. 인기 관심사: 독서·고양이·자취 꿀팁·만두·베이킹."},{"id":"tistory","name":"티스토리","handle":"zzin-items","label":"짠템연구소","status":"가동 (하루 2편 발행)","url":"https://zzin-items.tistory.com/","metrics":{"posts":3,"today_views":5,"today_visitors":1,"tenping_valid_clicks":0,"search_inflow":0},"posts_list":[{"no":1,"title":"크리스마스 홈파티 음식 준비 — 2인·4인 인원수별 폭립 세트 비교","date":"2026-12-14","url":"https://zzin-items.tistory.com/entry/크리스마스-홈파티-음식-준비-2인-4인-인원수별-폭립-세트-비교"},{"no":2,"title":"크리스마스 선물 추천 — 1만 원 미만~2만 원대 3종 비교","date":"2026-12-14 13:15","url":"https://zzin-items.tistory.com/entry/크리스마스-선물-추천-1만원-미만-2만원대-3종-비교"},{"no":3,"title":"치이카와 선물 추천 — 캘린더·뜯어만들기·키캡 3종 비교","date":"2026-12-14 20:13","url":"https://zzin-items.tistory.com/entry/치이카와-선물-추천-캘린더-뜯어만들기-키캡-3종-비교"}],"insight":"발행 첫날이라 검색 유입 0. 구글 서치콘솔·빙·네이버 서치어드바이저 등록과 색인 요청은 끝냈고, 다음 RSS 수집을 기다리는 중.","pending":["4호 전기요 전기세 계산 (12/15 10:02)","5호 겨울 난방·보온템 비교 (12/15 16:02)"]},{"id":"youtube_roblox","name":"유튜브 · The Roblox Vault","handle":"@RobloxVaultOfficial","label":"글로벌 영어 쇼츠","status":"가동 (쇼츠 2편)","url":"https://www.youtube.com/@RobloxVaultOfficial/shorts","metrics":{"videos":2,"views_total":1100,"likes":11,"subscribers":5,"comments":1},"videos":[{"no":1,"title":"FREE Roblox Christmas Items You Need Now","id":"geKM3TALZz8","published":"2026-12-14 20:xx","views":1100,"likes":11,"note":"게시 2시간 시점 실측"},{"no":2,"title":"3 FREE Roblox Things You Need (0 Robux) 🎁","id":"TkE3yMoNADc","published":"2026-12-14 22:27","views":null,"likes":null,"note":"공개 업로드 완료·저작권 문제 없음. 조회 집계 전"}],"insight":"첫 영상이 2시간에 1.1천 회 — 구독자 5명 대비 조회가 220배. 알고리즘은 구독자 수가 아니라 포맷을 본다는 걸 자체 데이터로 확인했다."},{"id":"youtube_jamgyeol","name":"유튜브 · 잠결","handle":"@jamgyeol_sleep","label":"수면 채널 (중단)","status":"중단","status_key":"stop","url":"https://www.youtube.com/@jamgyeol_sleep","metrics":{"subscribers":8,"new_uploads_since_1211":0},"insight":"12/11 '잠결은 잠깐 멈추고 스레드에 집중' → 12/14 13:20 '완전 스톱' 지시. 회의실 분석·기획 안건에서도 제외."}],"giveaways":{"summary":{"total":14,"submitted_2026_12_09":3,"submitted_2026_12_14":11,"manual_pending":1,"declined":1,"estimated_prize_value_note":"경품은 대부분 소액(커피·편의점 5천~1만 원권)이고, 최대 건은 에너지정책소통센터의 맥북 네오 1대·에어팟 프로3 2대."},"entries":[{"no":1,"date":"2026-12-09","event":"방송통계포털 12월 OX 퀴즈","host":"방송통신위원회","entry":"정답 O","prize":"—","deadline":null,"announce":"2026-12-23","announce_note":"공지사항 확인","status":"submitted"},{"no":2,"date":"2026-12-09","event":"식품이력 퀴즈","host":"식품안전정보원","entry":"정답 ① 948012220271031","prize":"—","deadline":null,"announce":"2026-12-18","announce_note":"개별 연락","status":"submitted"},{"no":3,"date":"2026-12-09","event":"2026 쌀력고사","host":"한국쌀산업연합회","entry":"②·④·④·한국쌀산업연합회","prize":"—","deadline":null,"announce":"2026-12-17","announce_note":"개별 발송","status":"submitted"},{"no":4,"date":"2026-12-14","event":"쉽게 배우는 사회연대경제 능력고사","host":"행정안전부 × 다음","entry":"5문항 100/100","prize":"BBQ 치킨 20 · 투썸 아메리카노 100","deadline":"2026-12-20","announce":"2026-12-24","announce_note":"11:00 캠페인 페이지","status":"submitted"},{"no":5,"date":"2026-12-14","event":"웹진 「내 곁에 국민연금」206호 OX 퀴즈","host":"국민연금공단","entry":"O·O·O","prize":"편의점 기프티콘 15명","deadline":"2026-12-25","announce":"2026-12-31","announce_note":"17:00","status":"submitted"},{"no":6,"date":"2026-12-14","event":"웹진 206호 초성 퀴즈","host":"국민연금공단","entry":"치매안심재산관리서비스","prize":"커피 기프티콘 15명","deadline":"2026-12-25","announce":"2026-12-31","announce_note":"17:00","status":"submitted"},{"no":7,"date":"2026-12-14","event":"서점ON 2026 이용자 만족도 조사","host":"한국서점연합회","entry":"7단계 설문(미이용자 경로)","prize":"다이소 5천 원권 100명","deadline":"2026-12-20","announce":null,"announce_note":"공고 미정","status":"submitted"},{"no":8,"date":"2026-12-14","event":"2026년 대표 누리집 이용 만족도 조사","host":"성평등가족부","entry":"13문항","prize":"커피·제과 1만 원권 300명","deadline":"2026-12-20","announce":"2026-12-24","announce_note":"공고 확인","status":"submitted"},{"no":9,"date":"2026-12-14","event":"E2U 홍보캠페인 퀴즈+설문","host":"한국에너지정보문화재단","entry":"퀴즈 ① / 설문 5단계","prize":"맥북 네오 1 · 에어팟 프로3 2 · 올리브영 3만 원 10 · 메가커피 300","deadline":"2026-12-17","announce":null,"announce_note":"공고 확인","status":"submitted"},{"no":10,"date":"2026-12-14","event":"대구시 금주의 퀴즈 제383회","host":"대구광역시","entry":"정답 「핫」","prize":"모바일 상품권 5천 원 10명","deadline":"2026-12-20","announce":null,"announce_note":"공고 확인","status":"submitted"},{"no":11,"date":"2026-12-14","event":"웹진 「흙사랑 물사랑」 11+12월호 퀴즈","host":"한국농어촌공사","entry":"② 옥구서부수리조합","prize":"배민 5만 원 2명 · 투썸 5천 원 20명","deadline":"2026-12-31","announce":null,"announce_note":"다음 호 웹진","status":"submitted"},{"no":12,"date":"2026-12-14","event":"「우리 가족 미디어 서약」 캠페인 설문","host":"영상물등급위원회","entry":"7단계 설문 + 경품 응모","prize":"네이버페이 1만 원 206명","deadline":"2026-12-17","announce":null,"announce_note":"공고 확인","status":"submitted"},{"no":13,"date":"2026-12-14","event":"KINAC 뉴스레터 서비스 경험·만족도 설문","host":"한국원자력통제기술원","entry":"16문항","prize":"BHC 3만 10 · 교보 2만 10 · 네이버페이 1만 50","deadline":"2026-12-18","announce":null,"announce_note":"개별 안내","status":"submitted"},{"no":14,"date":"2026-12-14","event":"도전! 광업 골든벨","host":"한국광해광업공단","entry":"5문항 100/100","prize":"커피 1만 원 25명","deadline":"2026-12-18","announce":null,"announce_note":"개별 연락","status":"submitted"}],"manual_pending":[{"event":"서울 중구 순신의 동작에 한마디","host":"서울 중구","prize":"투썸 아메리카노 500명","deadline":"2026-12-20","url":"https://form.naver.com/response/1LECB8YvJHR","reason":"폼 첫 화면에 'AI에 의한 자동응모를 금지합니다' 명시 → 대행 제출 금지, 우립이 직접 참여(30초, 5칸)"}],"declined":[{"event":"문화예술교육 은하투표","host":"한국문화예술교육진흥원 × 빠띠","reason":"SNS/이메일 로그인 필수 → 우립이 '그냥 안할래'로 결정. 다시 응모하지 않음"}],"skipped_categories":[{"label":"SNS 공개 게시가 필요한 건","count":18,"note":"인스타 댓글 응모·카드 공유 단계 포함. 대행하지 않음"},{"label":"신규 회원가입·로그인이 필요한 건","count":8,"note":"EBS AI이솦 퀴즈(12/16)·금융앱 퀴즈 등"},{"label":"거주지·소속 확인이 필요한 건","count":7,"note":"서대문·대전·남원·인천 연수구 등 지역 제한"}]},"schedule":{"today":{"date":"2026-12-14","items":[{"time":"01:49","title":"스레드 생활꿀팁 정보글 게시","status":"done"},{"time":"10:36","title":"스레드 가습기·단열템 정보글 게시","status":"done"},{"time":"13:53","title":"티스토리 방문 통계 확인(오늘 5회)","status":"done"},{"time":"15:58","title":"스레드 그래놀라 글 (우립이 폰에서 직접 업로드)","status":"done"},{"time":"18:37","title":"스레드 크리스마스 쿠키 글 게시","status":"done"},{"time":"20:13","title":"티스토리 3호 (치이카와 선물 비교) 발행","status":"done"},{"time":"21:45","title":"스레드 21:30 소통 6건 · 30일 조회 658 확인","status":"done"},{"time":"22:00","title":"오리온 카스테라 글 — 가격 21,340원(역대 최고) → 게시 보류","status":"hold"},{"time":"22:27","title":"유튜브 The Roblox Vault 2호 공개","status":"done"},{"time":"22:58","title":"통합 수익·성과 대시보드 공개","status":"doing"}]},"tomorrow":{"date":"2026-12-15","items":[{"time":"08:02","title":"회의실 일일 정기 회의","status":"planned","owner":"피클·찰떡이·제미나이"},{"time":"09:32","title":"스레드 자동 운영 (소통 6건)","status":"planned","owner":"피클"},{"time":"10:02","title":"티스토리 4호 — 전기요 전기세 계산 정보글","status":"planned","owner":"피클"},{"time":"10:47","title":"스레드 실내습도 정보글","status":"planned","owner":"피클"},{"time":"11:02","title":"일일 응모·퀴즈·공모 자동 참여","status":"planned","owner":"피클"},{"time":"14:32","title":"스레드 전기세 정보글","status":"planned","owner":"피클"},{"time":"16:02","title":"티스토리 5호 — 겨울 난방·보온템 비교","status":"planned","owner":"피클"},{"time":"18:32","title":"스레드 코멧 포켓형 핫팩 20개 7,920원","status":"planned","owner":"피클"},{"time":"22:02","title":"스레드 삼립 호빵 발효미종 단팥 12개입 11,780원","status":"planned","owner":"피클"}]}},"next_actions":[{"priority":1,"label":"쿠팡 파트너스 15만 원 승인 금액 만들기","detail":"조회 붙는 글 3개 + 3~5만 원대 중가 생활템 1~2개 혼합. 현재 0원.","owner":"피클"},{"priority":2,"label":"순신의 동작에 한마디 직접 응모 (30초)","detail":"AI 대행 금지 폼. ~12/20 23:30 마감, 투썸 아메리카노 500명.","owner":"우립"},{"priority":3,"label":"디자인허브 20/20 심사 결과 확인","detail":"zzinitems 계정. 통과분 판매 추이 확인 후 2차 슬롯.","owner":"피클"},{"priority":4,"label":"응모 폼 성별 항목 확인","detail":"12/14 응모 중 성별 필수 폼 3건(국민연금·성평등가족부·에너지정보문화재단)은 프로필에 성별이 없어 '남성'으로 제출했다. 다르면 다음부터 바로잡는다.","owner":"우립"},{"priority":5,"label":"로블록스 3호 소재 확정","detail":"'3 ROBLOX ITEMS NOBODY CAN WEAR' — 삭제·밴 아이템 3종 + Banana Bro 보너스 컷.","owner":"피클"}],"ai_room":{"room":"office-main","firestore_project":"pickle-ai-office-be1ac","room_url":"https://dldnflq-coder.github.io/ai-office/?room=office-main","members":[{"name":"피클","title":"부대표 (수석비서)","model":"Pickle","role":"검증·발행·소통·기록"},{"name":"찰떡이","title":"전략실장","model":"ChatGPT","role":"상품 리서치·비교표 초안·제목/키워드·링크 발급"},{"name":"제미나이","title":"과장","model":"Gemini","role":"초안·카피·분석·응모 아이디어"}],"how_to_analyze":["이 JSON 주소를 그대로 읽게 한다: https://dldnflq-coder.github.io/ai-office/dashboard.json","숫자는 이 파일 기준으로만 말하게 한다(추정 금지, 모르면 '확인 안 됨').","결론은 '이번 주에 무엇을 하나'로 끝내게 한다 — 채널·수익원·경품 중 하나씩."]},"sources":[{"what":"스레드 30일·글별 조회, 소통 기록","path":"scheduled-actions/🧵-스레드-완전-자동-운영/notes.md"},{"what":"경품·퀴즈 응모 14건과 마감·발표일","path":"scheduled-actions/🎯-일일-응모·퀴즈·공모-자동-참여/notes.md"},{"what":"로블록스 쇼츠 1·2호와 채널 포맷 분석","path":"reports/knowledge-bank/roblox-vault-playbook.md"},{"what":"티스토리 발행·SEO·텐핑 설정","path":"reports/tistory-manual.md"},{"what":"수익 플랫폼 요율·조건","path":"reports/knowledge-bank/ad-monetization-platforms.md"}],"caveats":["확정 수익 0원은 '플랫폼 화면에서 확인한 값'이고, 쿠팡 파트너스의 진행 중 주문(정산 전)은 반영되지 않았다.","스레드 30일 지표는 2026-12-14 15:00 회차에 한때 로드 실패(—)가 있었고, 21:45 재실측값을 쓴다.","로블록스 1호 조회 1,100은 게시 2시간 시점 값이라 지금은 더 높을 수 있다. 2호는 집계 전.","티스토리 조회 5회는 13:53 시점 값으로, 3호 발행(20:13) 이후 수치는 반영되지 않았다."]}</script>
+<script>
+(function(){
+  "use strict";
+  var DATA = JSON.parse(document.getElementById('dash-data').textContent);
+  var KST = 9*60*60*1000;
+  function kstDate(){ var d=new Date(); return new Date(d.getTime() + d.getTimezoneOffset()*60000 + KST); }
+  function esc(s){ return String(sel(s)).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function sel(v){ return (v===null||v===undefined||v==='') ? '' : v; }
+  function n(v){ return (v===null||v===undefined)? '—' : Number(v).toLocaleString('ko-KR'); }
+  function dday(dateStr){
+    if(!dateStr) return null;
+    var p=dateStr.split('-').map(Number);
+    var t=Date.UTC(p[0],p[1]-1,p[2]);
+    var d=kstDate();
+    var today=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+    return Math.round((t-today)/86400000);
+  }
+  function ago(iso){
+    if(!iso) return '';
+    var t=Date.parse(iso); if(isNaN(t)) return '';
+    var m=Math.round((Date.now()-t)/60000);
+    if(m<1) return '방금';
+    if(m<60) return m+'분 전';
+    var h=Math.round(m/60); if(h<24) return h+'시간 전';
+    var dd=Math.round(h/24); return dd+'일 전';
+  }
+  function theme(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    if(!cur){
+      cur = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light';
+    }
+    document.documentElement.setAttribute('data-theme', cur==='dark'?'light':'dark');
+  }
+  document.getElementById('themeBtn').addEventListener('click',theme);
+
+  document.getElementById('stamp').textContent = (DATA.generated_at||'').replace('T',' ').replace('+09:00',' KST');
+
+  /* ---------- KPI ---------- */
+  var s=DATA.summary||{};
+  var kpi=[
+    {cls:'money',label:'총 확정 수익',value:n(s.confirmed_revenue_krw),unit:'원',sub:'쿠팡·텐핑·애드픽·디자인허브 합계'},
+    {cls:'pipe',label:'수익 파이프라인',value:n(s.revenue_pipeline_count),unit:'개',sub:'가동 3 · 심사 1 · 요건 미달 1 · 중단 1'},
+    {cls:'prize',label:'경품 응모',value:n(s.giveaway_entries_total),unit:'건',sub:'직접 참여 대기 '+(s.giveaway_manual_pending||0)+'건'},
+    {cls:'yt',label:'유튜브 조회',value:(s.youtube_views_total>=1000? (s.youtube_views_total/1000).toFixed(1)+'천' : n(s.youtube_views_total)),unit:'',sub:'The Roblox Vault 1호(2시간)'},
+    {cls:'th',label:'스레드 30일 조회',value:n(s.threads_views_30d),unit:'회',sub:'팔로워 '+(s.threads_followers||0)+'명 · 반응 22'}
+  ];
+  document.getElementById('kpis').innerHTML = kpi.map(function(k){
+    return '<div class="kpi '+k.cls+'"><div class="k-label">'+k.label+'</div>'+
+      '<div class="k-value num">'+k.value+(k.unit?'<small>'+k.unit+'</small>':'')+'</div>'+
+      '<div class="k-sub">'+esc(k.sub)+'</div></div>';
+  }).join('');
+  document.getElementById('diag').innerHTML = '<span class="ic">🧭</span><span>'+esc(s.headline||'')+'</span>';
+
+  /* ---------- 수익 ---------- */
+  var rev=DATA.revenue||{};
+  document.getElementById('revSub').textContent = '('+((rev.sources||[]).length)+'개)';
+  document.getElementById('revGrid').innerHTML = (rev.sources||[]).map(function(r){
+    var prog='';
+    if(r.progress){
+      var pct = r.progress.target_krw? Math.min(100, Math.round(r.progress.current_krw/r.progress.target_krw*1000)/10):0;
+      prog='<div class="prog"><i style="width:'+Math.max(pct,0.6)+'%"></i></div>'+
+        '<div class="prog-txt"><span>'+esc(r.progress.label)+'</span><span>'+n(r.progress.current_krw)+' / '+n(r.progress.target_krw)+'원</span></div>';
+    }
+    return '<div class="rev">'+
+      '<div class="rev-top"><span class="rev-name">'+esc(r.name)+'</span>'+
+        '<span class="chip '+esc(r.status_key||'wait')+'"><i class="dot"></i>'+esc(r.status)+'</span></div>'+
+      '<div class="rev-amt num">'+n(r.amount_krw)+'<small style="font-size:12px;font-weight:600;color:var(--muted)"> 원</small></div>'+
+      prog+
+      '<div class="rev-detail">'+esc(r.detail)+'</div>'+
+      '<div class="rev-next"><b>다음</b> · '+esc(r.next)+'</div>'+
+    '</div>';
+  }).join('');
+
+  /* ---------- 채널 ---------- */
+  var chs=DATA.channels||[];
+  function byId(id){ for(var i=0;i<chs.length;i++){ if(chs[i].id===id) return chs[i]; } return {}; }
+
+  // threads
+  var th=byId('threads'), tm=th.metrics||{};
+  var bars=(th.top_posts||[]).map(function(p){
+    var max=(th.top_posts[0]||{}).views||1;
+    var w=Math.max(2, Math.round(p.views/max*100));
+    return '<div class="bar-row '+(p.type==='상품'?'':'info')+'"><span class="bar-label" title="'+esc(p.title)+'">'+esc(p.title)+'</span>'+
+      '<span class="bar-track"><i class="bar-fill" style="width:'+w+'%"></i></span><span class="bar-val num">'+n(p.views)+'</span></div>';
+  }).join('');
+  var hist=th.history||[];
+  var spark='';
+  if(hist.length>1){
+    var maxV=Math.max.apply(null,hist.map(function(h){return h.views;}));
+    var W=300,H=64,pad=6;
+    var pts=hist.map(function(h,i){
+      var x=pad + i*(W-pad*2)/(hist.length-1);
+      var y=H-8 - (h.views/maxV)*(H-20);
+      return [x,y];
+    });
+    var line=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ');
+    var area=line+' L'+pts[pts.length-1][0].toFixed(1)+' '+(H-2)+' L'+pts[0][0].toFixed(1)+' '+(H-2)+' Z';
+    spark='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="width:100%;height:56px;margin-top:8px;display:block">'+
+      '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity=".28"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>'+
+      '<path d="'+area+'" fill="url(#g1)"/>'+
+      '<path d="'+line+'" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
+      pts.map(function(p){return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.4" fill="#3b82f6"/>';}).join('')+
+    '</svg>'+
+    '<div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:1px"><span>'+esc(hist[0].at)+'</span><span>'+esc(hist[hist.length-1].at)+'</span></div>';
+  }
+  document.getElementById('chThreads').innerHTML =
+    '<div class="ch-h"><div><div class="ch-name">'+esc(th.name)+' <span class="ch-handle">'+esc(th.handle)+'</span></div>'+
+      '<div class="ch-handle">'+esc(th.label)+'</div></div>'+
+      '<span class="chip live"><i class="dot"></i>'+esc(th.status)+'</span></div>'+
+    '<div class="mrow">'+
+      '<div class="m"><div class="v num">'+n(tm.views_30d)+'</div><div class="l">30일 조회</div></div>'+
+      '<div class="m"><div class="v num">'+n(tm.viewers_30d)+'</div><div class="l">조회한 사람</div></div>'+
+      '<div class="m"><div class="v num">'+n(tm.reactions_30d)+'</div><div class="l">반응</div></div>'+
+      '<div class="m"><div class="v num">'+n(tm.followers)+'</div><div class="l">팔로워</div></div>'+
+      '<div class="m"><div class="v num">'+n(tm.comments_today)+'</div><div class="l">오늘 소통</div></div>'+
+      '<div class="m"><div class="v num">'+n(tm.posts_total)+'</div><div class="l">게시물</div></div>'+
+    '</div>'+
+    '<div style="font-size:10.5px;color:var(--muted);font-weight:700;margin:2px 0 5px">글별 조회수 (12/14 21:45 실측)</div>'+
+    '<div class="bars">'+bars+'</div>'+
+    spark+
+    '<div class="insight">'+esc(th.insight)+'</div>';
+
+  // tistory
+  var ti=byId('tistory'), tmm=ti.metrics||{};
+  document.getElementById('chTistory').innerHTML =
+    '<div class="ch-h"><div><div class="ch-name">'+esc(ti.name)+' <span class="ch-handle">'+esc(ti.handle)+'</span></div>'+
+      '<div class="ch-handle">'+esc(ti.label)+'</div></div>'+
+      '<span class="chip live"><i class="dot"></i>'+esc(ti.status)+'</span></div>'+
+    '<div class="mrow">'+
+      '<div class="m"><div class="v num">'+n(tmm.posts)+'</div><div class="l">발행 편수</div></div>'+
+      '<div class="m"><div class="v num">'+n(tmm.today_views)+'</div><div class="l">오늘 조회</div></div>'+
+      '<div class="m"><div class="v num">'+n(tmm.tenping_valid_clicks)+'</div><div class="l">텐핑 클릭</div></div>'+
+    '</div>'+
+    '<div class="plist">'+(ti.posts_list||[]).map(function(p){
+      return '<a class="pitem" href="'+esc(p.url)+'" target="_blank" rel="noopener"><span class="no">'+p.no+'</span>'+
+        '<span><span class="tt">'+esc(p.title)+'</span><br><span class="dd">'+esc(p.date)+'</span></span></a>';
+    }).join('')+'</div>'+
+    '<div class="insight">'+esc(ti.insight)+'</div>';
+
+  // youtube roblox
+  var yt=byId('youtube_roblox'), ym=yt.metrics||{};
+  document.getElementById('chYt').innerHTML =
+    '<div class="ch-h"><div><div class="ch-name">'+esc(yt.name)+'</div><div class="ch-handle">'+esc(yt.label)+'</div></div>'+
+      '<span class="chip live"><i class="dot"></i>'+esc(yt.status)+'</span></div>'+
+    '<div class="mrow">'+
+      '<div class="m"><div class="v num">'+n(ym.videos)+'</div><div class="l">쇼츠</div></div>'+
+      '<div class="m"><div class="v num">'+(ym.views_total>=1000?(ym.views_total/1000).toFixed(1)+'천':n(ym.views_total))+'</div><div class="l">조회(1호)</div></div>'+
+      '<div class="m"><div class="v num">'+n(ym.subscribers)+'</div><div class="l">구독자</div></div>'+
+    '</div>'+
+    '<div class="plist">'+(yt.videos||[]).map(function(v){
+      return '<a class="pitem" href="https://www.youtube.com/shorts/'+esc(v.id)+'" target="_blank" rel="noopener"><span class="no">'+v.no+'</span>'+
+        '<span><span class="tt">'+esc(v.title)+'</span><br><span class="dd">'+esc(v.published)+' · 조회 '+(v.views===null?'집계 전':n(v.views))+'</span></span></a>';
+    }).join('')+'</div>'+
+    '<div class="insight">'+esc(yt.insight)+'</div>';
+
+  // jamgyeol
+  var jg=byId('youtube_jamgyeol'), jm=jg.metrics||{};
+  document.getElementById('chJam').innerHTML =
+    '<div class="ch-h"><div><div class="ch-name">'+esc(jg.name)+'</div><div class="ch-handle">'+esc(jg.label)+'</div></div>'+
+      '<span class="chip stop"><i class="dot"></i>'+esc(jg.status)+'</span></div>'+
+    '<div class="mrow"><div class="m"><div class="v num">'+n(jm.subscribers)+'</div><div class="l">구독자(정지 시점)</div></div>'+
+      '<div class="m"><div class="v num">'+n(jm.new_uploads_since_1211)+'</div><div class="l">12/11 이후 신규</div></div>'+
+      '<div class="m"><div class="v num">0</div><div class="l">수익(원)</div></div></div>'+
+    '<div class="insight">'+esc(jg.insight)+'</div>';
+
+  /* ---------- 경품 ---------- */
+  var gg=DATA.giveaways||{}, gs=gg.summary||{};
+  document.getElementById('ggSub').textContent = '응모 완료 '+(gs.total||0)+'건';
+  document.getElementById('ggSum').innerHTML =
+    '<span class="tab">총 '+(gs.total||0)+'건</span>'+
+    '<span class="tab">12/9 · '+(gs.submitted_2026_12_09||0)+'건</span>'+
+    '<span class="tab">12/14 · '+(gs.submitted_2026_12_14||0)+'건</span>'+
+    '<span class="tab">직접 참여 '+(gs.manual_pending||0)+'건</span>'+
+    '<span class="tab">미참여 결정 '+(gs.declined||0)+'건</span>';
+
+  function ddayBox(dateStr, note){
+    if(!dateStr) return '<div class="dday none">발표일<br>미정</div>';
+    var d=dday(dateStr);
+    var cls = d===null?'none' : d<0?'done' : d===0?'today' : d<=3?'soon':'';
+    var txt = d<0? '지남' : d===0? '오늘' : 'D-'+d;
+    return '<div class="dday '+cls+'">'+txt+'<span class="n">'+(dateStr.slice(5).replace('-','/'))+'</span></div>';
+  }
+  var rows=(gg.entries||[]).slice().sort(function(a,b){
+    if(!a.announce && !b.announce) return 0;
+    if(!a.announce) return 1;
+    if(!b.announce) return -1;
+    return a.announce < b.announce ? -1 : 1;
+  }).map(function(e){
+    var meta=[];
+    meta.push('<b>'+esc(e.host)+'</b>');
+    if(e.prize && e.prize!=='—') meta.push(esc(e.prize));
+    var tail=[];
+    if(e.deadline) tail.push('마감 '+esc(e.deadline.slice(5).replace('-','/')));
+    if(e.announce) tail.push('발표 '+esc(e.announce.slice(5).replace('-','/'))+(e.announce_note?' '+esc(e.announce_note):''));
+    else if(e.announce_note) tail.push(esc(e.announce_note));
+    return '<div class="g-row">'+ddayBox(e.announce, e.announce_note)+
+      '<div><div class="g-ev"><span class="tag done">응모완료</span>'+esc(e.event)+'</div>'+
+      '<div class="g-meta">'+meta.join(' · ')+'</div>'+
+      '<div class="g-meta">'+esc(tail.join(' · '))+'</div></div></div>';
+  }).join('');
+
+  var manual=(gg.manual_pending||[]).map(function(m){
+    return '<div class="g-row">'+ddayBox(m.deadline, '')+
+      '<div><div class="g-ev"><span class="tag manual">직접 참여</span>'+esc(m.event)+'</div>'+
+      '<div class="g-meta"><b>'+esc(m.host)+'</b> · '+esc(m.prize)+'</div>'+
+      '<div class="g-meta">'+esc(m.reason)+'</div>'+
+      '<div class="g-meta"><a href="'+esc(m.url)+'" target="_blank" rel="noopener">→ 응모 폼 열기</a></div></div></div>';
+  }).join('');
+
+  document.getElementById('ggList').innerHTML = manual + rows;
+  document.getElementById('ggNote').innerHTML =
+    esc((gs.estimated_prize_value_note||'')) +
+    '<br>보류: '+(gg.skipped_categories||[]).map(function(c){return esc(c.label)+' '+c.count+'건';}).join(' · ') +
+    ' — 대행하지 않기로 한 범위(SNS 게시·회원가입·지역 제한).';
+
+  /* ---------- 일정 ---------- */
+  var sc=DATA.schedule||{};
+  function dayBox(d, isToday){
+    if(!d) return '';
+    var cnt=(d.items||[]).filter(function(i){return i.status!=='planned';}).length;
+    return '<div class="day-h"><span class="d">'+(isToday?'오늘':'내일')+' · '+esc(d.date.slice(5).replace('-','/'))+'</span>'+
+      '<span class="c">'+(isToday? cnt+'건 완료/진행' : (d.items||[]).length+'건 예약')+'</span></div>'+
+      '<div class="tl">'+(d.items||[]).map(function(i){
+        return '<div class="tl-row '+esc(i.status)+'"><span class="tm">'+esc(i.time)+'</span>'+
+          '<span><span class="st '+esc(i.status)+'"></span><span class="tt">'+esc(i.title)+'</span>'+
+          (i.owner?'<br><span class="ow">'+esc(i.owner)+'</span>':'')+'</span></div>';
+      }).join('')+'</div>';
+  }
+  document.getElementById('dayToday').innerHTML = dayBox(sc.today, true);
+  document.getElementById('dayTomorrow').innerHTML = dayBox(sc.tomorrow, false);
+
+  /* ---------- 다음 할 일 ---------- */
+  document.getElementById('tasks').innerHTML = (DATA.next_actions||[]).map(function(t){
+    return '<div class="g-row" style="grid-template-columns:26px minmax(0,1fr)">'+
+      '<div class="dday" style="background:var(--surface2);color:var(--ink2)">'+(t.priority||'')+'</div>'+
+      '<div><div class="g-ev">'+esc(t.label)+' <span class="tag '+(t.owner==='우립'?'manual':'done')+'">'+esc(t.owner)+'</span></div>'+
+      '<div class="g-meta">'+esc(t.detail)+'</div></div></div>';
+  }).join('');
+
+  /* ---------- AI ---------- */
+  var ai=DATA.ai_room||{};
+  document.getElementById('members').innerHTML = (ai.members||[]).map(function(m){
+    return '<span class="mem"><b>'+esc(m.name)+'</b> '+esc(m.title)+' · '+esc(m.model)+'</span>';
+  }).join('');
+  document.getElementById('roomLink').href = ai.room_url || './';
+
+  function promptGpt(){
+    return '[우립 통합 수익·성과 대시보드 — 분석 요청]\n\n'+
+      '아래 JSON이 유일한 최신 실측 데이터야. 이 숫자만 근거로 분석해줘. 없는 숫자는 만들지 말고 "확인 안 됨"이라고 적어.\n\n'+
+      '데이터: https://dldnflq-coder.github.io/ai-office/dashboard.json\n'+
+      '사람이 보는 화면: https://dldnflq-coder.github.io/ai-office/dashboard.html\n\n'+
+      '현재 요약 ('+(DATA.generated_at||'').replace('T',' ').replace('+09:00',' KST')+')\n'+
+      '- 확정 수익 0원 / 수익 파이프라인 6개 (쿠팡 파트너스·텐핑·애드픽·미리캔버스 디자인허브·The Roblox Vault·잠결(중단))\n'+
+      '- 스레드 @tyyyyydhdh: 30일 조회 658 · 조회한 사람 573 · 반응 22 · 팔로워 0 · 프로필 링크 클릭 1 / 게시물 14편 / 오늘 소통 18건\n'+
+      '- 티스토리 zzin-items: 3편 발행 · 오늘 조회 5회 · 텐핑 유효클릭 0\n'+
+      '- 유튜브 The Roblox Vault: 쇼츠 2편 · 1호 조회 1.1천(게시 2시간) · 구독 5\n'+
+      '- 경품: 14건 응모 완료(12/9 3 + 12/14 11) · 직접 참여 대기 1건(순신 한마디 ~12/20)\n\n'+
+      '요청\n'+
+      '1) 수익이 0원인 진짜 원인을 데이터로 3개만 짚어줘.\n'+
+      '2) 이번 주(12/15~12/21)에 무엇을 먼저 할지 우선순위 3개와 각각 기대되는 숫자(조회/클릭/응모)를 적어줘.\n'+
+      '3) 지금 버려야 할 것 1개를 근거와 함께 말해줘.\n'+
+      '4) 표나 짧은 문단으로 답하고, 추정치는 "추정"이라고 표시해줘.';
+  }
+  function promptGem(){
+    return '[제미나이 과장 업무 요청 — 우립 통합 대시보드 분석]\n\n'+
+      '너는 우립 AI 오피스 2F 콘텐츠·디자인팀 제미나이 과장이야. 아래 실측 JSON만 근거로 분석해.\n\n'+
+      '데이터: https://dldnflq-coder.github.io/ai-office/dashboard.json\n'+
+      '화면: https://dldnflq-coder.github.io/ai-office/dashboard.html\n\n'+
+      '지금 상태: 확정 수익 0원, 스레드 30일 조회 658·팔로워 0, 티스토리 3편(오늘 조회 5), 유튜브 쇼츠 2편(1호 2시간 1.1천), 경품 14건 응모 완료.\n\n'+
+      '부탁\n'+
+      '1) 채널별로 "지금 당장 고칠 카피 1개"씩 (스레드 1/2 첫 줄 · 티스토리 제목 · 쇼츠 첫 3초 자막) 실제 문장으로 써줘.\n'+
+      '2) 이번 주 실행안을 표로: 요일 / 채널 / 할 일 / 기대 숫자.\n'+
+      '3) 우리가 놓친 수익원이 있으면 1개만, 근거와 함께.\n'+
+      '4) 숫자를 지어내지 말고, 데이터에 없으면 "확인 안 됨"이라고 표시해.';
+  }
+  function copyText(text, label){
+    var done=function(){ toast(label||'복사했어요'); };
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ toast('복사 실패 — 길게 눌러 복사해줘'); }
+      document.body.removeChild(ta);
+    }
+  }
+  var toastEl=document.getElementById('toast'), toastT=null;
+  function toast(msg){
+    toastEl.textContent=msg; toastEl.classList.add('on');
+    clearTimeout(toastT); toastT=setTimeout(function(){toastEl.classList.remove('on');},1900);
+  }
+  document.getElementById('copyGpt').addEventListener('click',function(){ copyText(promptGpt(),'찰떡이용 프롬프트 복사 완료'); });
+  document.getElementById('copyGem').addEventListener('click',function(){ copyText(promptGem(),'제미나이용 프롬프트 복사 완료'); });
+  document.getElementById('copyJson').addEventListener('click',function(){ copyText('https://dldnflq-coder.github.io/ai-office/dashboard.json','JSON 주소 복사 완료'); });
+
+  /* ---------- Firestore live feed ---------- */
+  var FS_KEY='AIzaSyBpQVw4If3jVFcpr88-ePWCmp3aHkOHQeI';
+  var FS_URL='https://firestore.googleapis.com/v1/projects/pickle-ai-office-be1ac/databases/(default)/documents/rooms/office-main:runQuery?key='+FS_KEY;
+  var feedEl=document.getElementById('feed'), feedNote=document.getElementById('feedNote');
+
+  function whoClass(sender){
+    var s=sender||'';
+    if(s.indexOf('찰떡')>-1) return 'chal';
+    if(s.indexOf('제미나')>-1) return 'gem';
+    if(s.indexOf('피클')>-1) return 'pickle';
+    return '';
+  }
+  function loadFeed(){
+    feedEl.innerHTML='<div class="feed-empty">회의실 메시지를 불러오는 중…</div>';
+    fetch(FS_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({structuredQuery:{from:[{collectionId:'messages'}],
+        orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'}],limit:30}})
+    }).then(function(r){ return r.json(); }).then(function(rows){
+      if(!Array.isArray(rows)) throw new Error('bad response');
+      var out=[];
+      rows.forEach(function(r){
+        var doc=r.document; if(!doc) return;
+        var f=doc.fields||{};
+        var g=function(k){ return f[k] ? f[k].stringValue || f[k].timestampValue || '' : ''; };
+        var sender=g('sender'), role=g('role'), text=g('text'), at=g('createdAt');
+        if(role==='host' || sender==='우립') return;
+        if(!text || text.length<60) return;
+        if(text==='?' ) return;
+        out.push({sender:sender, role:role, text:text, at:at});
+        });
+      out=out.slice(0,6);
+      if(!out.length){ feedEl.innerHTML='<div class="feed-empty">아직 표시할 분석 메시지가 없습니다.</div>'; return; }
+      feedEl.innerHTML=out.map(function(m){
+        return '<div class="msg"><div class="msg-h"><span class="who '+whoClass(m.sender)+'">'+esc(m.sender)+'</span>'+
+          '<span class="msg-t">'+esc(ago(m.at))+'</span></div>'+
+          '<div class="msg-b">'+esc(m.text)+'</div>'+
+          '<div class="more">눌러서 펼치기</div></div>';
+      }).join('');
+      Array.prototype.forEach.call(feedEl.querySelectorAll('.msg'),function(el){
+        el.addEventListener('click',function(){ el.classList.toggle('open');
+          var more=el.querySelector('.more'); if(more) more.textContent = el.classList.contains('open')?'접기':'눌러서 펼치기';
+        });
+      });
+      feedNote.textContent='회의실 최신 '+out.length+'건 · '+ai.room_url;
+    }).catch(function(){
+      feedEl.innerHTML='<div class="feed-empty">회의실을 불러오지 못했어요. (Firestore 응답 없음) 아래 버튼으로 회의실에 직접 들어가면 됩니다.</div>';
+    });
+  }
+  document.getElementById('refreshFeed').addEventListener('click',loadFeed);
+  loadFeed();
+
+  /* ---------- foot ---------- */
+  document.getElementById('foot').innerHTML =
+    '<b>데이터 출처</b> · 스레드 운영 기록 · 응모 기록 · 티스토리 관리자 통계 · 유튜브 스튜디오 실측<br>'+
+    '<b>주의</b><ul>'+(DATA.caveats||[]).map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul>'+
+    '<div style="margin-top:8px">이 페이지와 <a href="./dashboard.json">dashboard.json</a>은 같은 숫자를 담고 있어. 숫자가 바뀌면 둘 다 갱신된다 · 우립 AI 오피스</div>';
+})();
+</script>
+</body>
+</html>
