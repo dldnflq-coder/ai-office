@@ -1046,8 +1046,18 @@
     const modalInput = document.getElementById("modalInput");
     const modalSendBtn = document.getElementById("modalSendBtn");
 
+    function scrollMessagesToBottom() {
+      modalMessages.scrollTop = modalMessages.scrollHeight;
+      if (modalMessages.lastElementChild) {
+        modalMessages.lastElementChild.scrollIntoView({ block: "end" });
+      }
+    }
+
     window.openChatModal = function() {
       chatModalOverlay.classList.add("open");
+      scrollMessagesToBottom();
+      requestAnimationFrame(scrollMessagesToBottom);
+      setTimeout(scrollMessagesToBottom, 80);
     };
     window.closeChatModal = function(e) {
       if (e && e.target !== chatModalOverlay && !e.target.classList.contains("modal-close-btn")) return;
@@ -1089,7 +1099,9 @@
         `;
         modalMessages.appendChild(div);
       });
-      modalMessages.scrollTop = modalMessages.scrollHeight;
+      if (chatModalOverlay.classList.contains("open")) {
+        scrollMessagesToBottom();
+      }
     }, (err) => {
       console.error("Firestore onSnapshot error:", err);
       modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#ef4444;">대화 연결 오류: ${escapeHtml(err.message)}</div>`;
