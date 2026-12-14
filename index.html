@@ -722,8 +722,8 @@
       <div class="modal-messages" id="modalMessages">
         <div style="margin:auto; font-size:12px; color:#9aa3b8;">대화 불러오는 중...</div>
       </div>
-      <div class="modal-composer" style="flex-wrap:wrap;">
-        <select id="modalSender" style="background:#0f1117; border:1px solid #2c3142; border-radius:8px; padding:7px 8px; font-size:12px; color:#fff;">
+      <div class="modal-composer">
+        <select id="modalSender" style="background:#0f1117; border:1px solid #2c3142; border-radius:8px; padding:7px 8px; font-size:12px; color:#fff; flex-shrink:0;">
           <option value="우립|host">👑 우립</option>
           <option value="피클|pickle">ㅇ 피클</option>
           <option value="클로드|agent">🟠 클로드</option>
@@ -1061,7 +1061,8 @@
 
     // Firebase real-time listener for #office-main
     const msgsCol = collection(db, "rooms", "office-main", "messages");
-    const q = query(msgsCol, orderBy("createdAt", "asc"), limit(100));
+    // Always fetch the latest 100 messages in descending order so new messages are never cut off
+    const q = query(msgsCol, orderBy("createdAt", "desc"), limit(100));
     let latestMessages = [];
 
     onSnapshot(q, (snap) => {
@@ -1071,7 +1072,8 @@
         return;
       }
       modalMessages.innerHTML = "";
-      snap.forEach((docSnap) => {
+      const docs = snap.docs.slice().reverse();
+      docs.forEach((docSnap) => {
         const m = docSnap.data();
         latestMessages.push({ sender: m.sender || "익명", text: m.text || "" });
         const div = document.createElement("div");
@@ -1088,6 +1090,9 @@
         modalMessages.appendChild(div);
       });
       modalMessages.scrollTop = modalMessages.scrollHeight;
+    }, (err) => {
+      console.error("Firestore onSnapshot error:", err);
+      modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#ef4444;">대화 연결 오류: ${escapeHtml(err.message)}</div>`;
     });
 
     // Gemini API Integration
@@ -1240,19 +1245,32 @@
       if (!text) return;
       const [sender, role] = document.getElementById("modalSender").value.split("|");
       modalInput.value = "";
-      await addDoc(msgsCol, {
-        sender,
-        role,
-        text,
-        createdAt: serverTimestamp()
-      });
+      modalSendBtn.disabled = true;
+      try {
+        await addDoc(msgsCol, {
+          sender,
+          role,
+          text,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("sendModalMessage error:", err);
+        alert("전송 실패: " + err.message);
+        modalInput.value = text;
+      } finally {
+        modalSendBtn.disabled = false;
+        modalInput.focus();
+      }
       if (text.includes("@제미나이")) {
         setTimeout(() => window.callGeminiInMeeting(), 400);
       }
     }
     modalSendBtn.addEventListener("click", sendModalMessage);
     modalInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendModalMessage();
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        sendModalMessage();
+      }
     });
 
     function escapeHtml(str) {
