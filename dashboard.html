@@ -351,7 +351,7 @@ section.block{background:var(--surface);border:1px solid var(--line);border-radi
       <div class="members" id="members"></div>
       <div class="btn-row">
         <button class="btn primary" id="copyGpt">📋 찰떡이(ChatGPT) 프롬프트+데이터 복사</button>
-        <button class="btn gold" id="copyGem">🤖 제미나이(Gemini) 프롬프트 복사</button>
+        <button class="btn gold" id="copyGem">🤖 제미나이(Gemini) 지금 분석하기</button>
         <a class="btn" id="roomLink" href="#" target="_blank" rel="noopener">🏢 오피스 회의실 열기</a>
         <button class="btn" id="copyJson">{} JSON 주소 복사</button>
         <button class="btn" id="refreshFeed">↻ 새로고침</button>
@@ -667,7 +667,10 @@ section.block{background:var(--surface);border:1px solid var(--line);border-radi
     clearTimeout(toastT); toastT=setTimeout(function(){toastEl.classList.remove('on');},1900);
   }
   document.getElementById('copyGpt').addEventListener('click',function(){ copyText(promptGpt(),'찰떡이용 프롬프트 복사 완료'); });
-  document.getElementById('copyGem').addEventListener('click',function(){ copyText(promptGem(),'제미나이용 프롬프트 복사 완료'); });
+  document.getElementById('copyGem').addEventListener('click',function(){
+    copyText(promptGem(),'프롬프트 복사됨 — 제미나이에 붙여넣어');
+    try{ window.open('https://gemini.google.com/app','_blank','noopener'); }catch(e){}
+  });
   document.getElementById('copyJson').addEventListener('click',function(){ copyText('https://dldnflq-coder.github.io/ai-office/dashboard.json','JSON 주소 복사 완료'); });
 
   /* ---------- Firestore live feed ---------- */
