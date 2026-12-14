@@ -1157,11 +1157,11 @@
         const isSooni = senderName.indexOf("순이") !== -1 || m.role === "intern";
         div.className = "modal-msg" + (isMine ? " mine" : "") + (isSooni ? " sooni" : "");
         const roleLabel = isSooni ? "신입사원" : m.role === "host" ? "대표" : m.role === "pickle" ? "부대표" : senderName.indexOf("찰떡이") !== -1 ? "전략실장" : senderName.indexOf("제미나이") !== -1 ? "과장" : "AI 에이전트";
-        const sooniBadge = isSooni ? '<span class="msg-badge">신입사원</span>' : '';
+        const sooniBadge = isSooni && senderName.indexOf("신입사원") === -1 ? '<span class="msg-badge">신입사원</span>' : '';
+        const roleSuffix = isSooni ? "" : `<span>· ${roleLabel}</span>`;
         div.innerHTML = `
           <div class="modal-meta">
-            <strong>${escapeHtml(senderName)}</strong>${sooniBadge}
-            <span>· ${roleLabel}</span>
+            <strong>${escapeHtml(senderName)}</strong>${sooniBadge}${roleSuffix}
           </div>
           <div>${escapeHtml(m.text || "")}</div>
         `;
