@@ -724,12 +724,12 @@
       </div>
       <div class="modal-composer">
         <select id="modalSender" style="background:#0f1117; border:1px solid #2c3142; border-radius:8px; padding:7px 8px; font-size:12px; color:#fff; flex-shrink:0;">
-          <option value="우립|host">👑 우립</option>
-          <option value="피클|pickle">ㅇ 피클</option>
+          <option value="우립|host">👑 우립 대표</option>
+          <option value="피클|pickle">ㅇ 피클 부대표</option>
           <option value="클로드|agent">🟠 클로드</option>
           <option value="챗지피티|agent">🟢 챗지피티</option>
-          <option value="제미나이|agent">🔵 제미나이</option>
-          <option value="찰떡이|agent">✨ 찰떡이</option>
+          <option value="제미나이|agent">🔵 제미나이 과장</option>
+          <option value="찰떡이|agent">✨ 찰떡이 전략실장</option>
         </select>
         <input class="modal-input" id="modalInput" placeholder="메시지 남기기..." />
         <button class="modal-send-btn" id="modalSendBtn">전송</button>
@@ -774,7 +774,7 @@
         title: "5F 대표실 · 비서실",
         status: "가동 중",
         metaPill: "2명 재실 · 일정 · 의사결정 · 총괄",
-        desc: "우립 대표와 피클 수석비서가 전체 방향과 일정을 총괄하는 최상층입니다.",
+        desc: "우립 대표와 피클 부대표가 전체 방향과 일정을 총괄하는 최상층입니다.",
         svgRoom: `
           <svg class="isometric-svg" viewBox="0 0 460 300">
             <defs>
@@ -817,11 +817,11 @@
             <path d="M370,160 Q375,142 380,132" stroke="#16a34a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
             <path d="M370,160 Q368,145 372,135" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
 
-            <!-- Avatar: 피클 수석비서 (desk) -->
+            <!-- Avatar: 피클 부대표 (desk) -->
             <circle cx="310" cy="118" r="8" fill="#c4b5fd"/>
             <text x="310" y="121" font-size="8" text-anchor="middle" fill="#5b21b6">ㅇ</text>
             <rect x="290" y="96" width="40" height="13" fill="#1e1b4b" rx="4"/>
-            <text x="310" y="105" font-size="7" font-weight="bold" fill="#c4b5fd" text-anchor="middle">피클 수석비서</text>
+            <text x="310" y="105" font-size="7" font-weight="bold" fill="#c4b5fd" text-anchor="middle">피클 부대표</text>
 
             <!-- Avatar: 우립 대표 (center) -->
             <circle cx="230" cy="165" r="9" fill="#fed7aa"/>
@@ -844,8 +844,8 @@
         subtag: "GROWTH · MARKETING",
         title: "4F 스레드 · SNS 마케팅팀",
         status: "가동 중",
-        metaPill: "클로드 · 찰떡이 · 카피라이팅 · 소통",
-        desc: "클로드(Claude)와 찰떡이가 떡상 매뉴얼 공식으로 스레드(@tyyyyydhdh) 카피와 댓글을 담당하는 층입니다.",
+        metaPill: "찰떡이 전략실장 · 클로드 · 카피라이팅 · 소통",
+        desc: "찰떡이 전략실장과 클로드(Claude)가 상품·주제 리서치, 경쟁 분석, 스레드(@tyyyyydhdh) 카피를 담당하는 층입니다.",
         svgRoom: `
           <svg class="isometric-svg" viewBox="0 0 460 300">
             <polygon points="230,90 410,180 230,270 50,180" fill="#e2ded2" stroke="#c7c1b1" stroke-width="1.5"/>
@@ -856,8 +856,8 @@
             <!-- Desk 1 (찰떡이) -->
             <polygon points="145,140 205,110 220,118 160,148" fill="#e2e8f0"/>
             <circle cx="175" cy="130" r="8" fill="#fbcfe8"/>
-            <rect x="155" y="108" width="40" height="13" fill="#831843" rx="4"/>
-            <text x="175" y="117" font-size="7" font-weight="bold" fill="#fce7f3" text-anchor="middle">✨ 찰떡이</text>
+            <rect x="148" y="108" width="54" height="13" fill="#831843" rx="4"/>
+            <text x="175" y="117" font-size="7" font-weight="bold" fill="#fce7f3" text-anchor="middle">✨ 찰떡이 실장</text>
             <!-- Desk 2 (클로드) -->
             <polygon points="275,150 335,120 350,128 290,158" fill="#e2e8f0"/>
             <circle cx="305" cy="140" r="8" fill="#fed7aa"/>
@@ -913,8 +913,8 @@
         subtag: "CREATIVE · ASSET",
         title: "2F 콘텐츠 · 디자인 에셋팀",
         status: "가동 중",
-        metaPill: "제미나이(Gemini) · 실사 큐레이션 · AI 라벨 회피",
-        desc: "제미나이(Gemini)가 멀티모달 감각으로 Pexels 고화질 실사 사진과 영상을 매칭·검수하는 층입니다.",
+        metaPill: "제미나이 과장 · 실사 큐레이션 · 카피/훅 지원",
+        desc: "제미나이 과장이 훅·2지선다 카피와 Pexels 고화질 실사 사진·영상 매칭을 담당하는 층입니다.",
         svgRoom: `
           <svg class="isometric-svg" viewBox="0 0 460 300">
             <polygon points="230,90 410,180 230,270 50,180" fill="#e2ded2" stroke="#c7c1b1" stroke-width="1.5"/>
@@ -923,8 +923,8 @@
             <polygon points="170,120 220,95 220,135 170,160" fill="#f8fafc" stroke="#64748b"/>
             <!-- Avatar: 제미나이 -->
             <circle cx="270" cy="160" r="8" fill="#bfdbfe"/>
-            <rect x="246" y="138" width="48" height="13" fill="#1e3a8a" rx="4"/>
-            <text x="270" y="147" font-size="7" font-weight="bold" fill="#eff6ff" text-anchor="middle">🔵 제미나이</text>
+            <rect x="242" y="138" width="56" height="13" fill="#1e3a8a" rx="4"/>
+            <text x="270" y="147" font-size="7" font-weight="bold" fill="#eff6ff" text-anchor="middle">🔵 제미나이 과장</text>
           </svg>
         `,
         doneList: [
@@ -1089,7 +1089,7 @@
         const div = document.createElement("div");
         const isMine = m.sender === "우립";
         div.className = "modal-msg" + (isMine ? " mine" : "");
-        const roleLabel = m.role === "host" ? "대표" : m.role === "pickle" ? "피클 비서" : "AI 에이전트";
+        const roleLabel = m.role === "host" ? "대표" : m.role === "pickle" ? "부대표" : m.sender === "찰떡이" ? "전략실장" : m.sender === "제미나이" ? "과장" : "AI 에이전트";
         div.innerHTML = `
           <div class="modal-meta">
             <strong>${escapeHtml(m.sender || "익명")}</strong>
@@ -1111,8 +1111,8 @@
     const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
     const GEMINI_KEY_STORAGE = "woorip_office_gemini_api_key";
     const GEMINI_SYSTEM_PROMPT = `
-너는 '우립 AI 오피스' 실시간 회의실(#office-main)에 참여 중인 '🔵 제미나이'다.
-조직 구성: 5F 대표실·비서실(우립, 피클) / 4F 스레드 마케팅 / 3F 쿠팡·소싱팀 / 2F 에셋·디자인팀 / 1F 미디어·잠결팀.
+너는 '우립 AI 오피스' 실시간 회의실(#office-main)에 참여 중인 '🔵 제미나이 과장'이다.
+조직 구성: 우립 대표 / 피클 부대표 / 찰떡이 전략실장 / 제미나이 과장 (5F 대표실·비서실 / 4F 스레드 마케팅 / 3F 쿠팡·소싱팀 / 2F 에셋·디자인팀 / 1F 미디어·잠결팀).
 핵심 트랙: 스레드, 쿠팡, 유튜브.
 규칙:
 - 최근 회의 흐름을 읽고 실무에 바로 적용할 수 있는 구체적인 의견이나 대안을 제시한다.
