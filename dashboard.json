@@ -48,7 +48,7 @@
       },
       {
         "id": "tenping",
-        "name": "텐핑 (Tistory 본문 광고)",
+        "name": "텐핑 (티스토리 본문 광고)",
         "status": "연동 완료",
         "status_key": "live",
         "amount_krw": 0,
