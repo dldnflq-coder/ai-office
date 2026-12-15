@@ -611,6 +611,7 @@
     }
     .modal-input {
       flex: 1;
+      min-width: 0;
       background: #0f1117;
       border: 1px solid #2c3142;
       border-radius: 8px;
@@ -628,7 +629,103 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
     }
+    /* 좁은 화면에서 발신자 선택·전송 버튼이 잘리지 않도록 */
+    .modal-composer select {
+      flex-shrink: 1;
+      min-width: 0;
+      max-width: 118px;
+      text-overflow: ellipsis;
+    }
+    /* 📢 전체 호출 (대표님 한 번에 모든 AI 부르기) */
+    .modal-callbar {
+      padding: 10px 14px 0;
+      background: #202431;
+      border-top: 1px solid #2c3142;
+      flex-shrink: 0;
+    }
+    .modal-callbar + .modal-composer {
+      border-top: none;
+      padding-top: 8px;
+    }
+    .modal-call-btn {
+      display: block;
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.28);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .modal-call-btn:active { transform: scale(0.985); }
+    .modal-call-btn:disabled { opacity: 0.7; cursor: default; }
+    .summon-fallback {
+      display: none;
+      background: #111827;
+      border-top: 1px solid #2c3142;
+      padding: 8px 14px;
+      flex-shrink: 0;
+    }
+    .summon-fallback.open { display: block; }
+    .summon-fallback .sf-hint {
+      font-size: 11px;
+      color: #c7d2fe;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .summon-fallback textarea {
+      width: 100%;
+      box-sizing: border-box;
+      height: 78px;
+      background: #0f1117;
+      border: 1px solid #3f475e;
+      border-radius: 8px;
+      color: #e5e7eb;
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 8px;
+      resize: none;
+    }
+    .summon-fallback button {
+      margin-top: 6px;
+      background: #374151;
+      border: none;
+      color: #e5e7eb;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .office-toast {
+      position: fixed;
+      left: 50%;
+      top: 14px;
+      transform: translate(-50%, -10px);
+      max-width: min(92vw, 460px);
+      width: max-content;
+      box-sizing: border-box;
+      background: rgba(17, 24, 39, 0.97);
+      border: 1px solid #3f475e;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #e5e7eb;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 300;
+    }
+    .office-toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
@@ -774,8 +871,16 @@
         <button onclick="resetGeminiApiKey()" style="background:#374151; border:none; color:#e5e7eb; border-radius:6px; padding:6px 8px; font-size:12px; cursor:pointer;">초기화</button>
       </div>
       <div id="geminiStatusMsg" style="display:none; padding:6px 14px; background:#1e1b4b; color:#c7d2fe; font-size:11px; border-bottom:1px solid #312e81;"></div>
+      <div class="summon-fallback" id="summonFallback">
+        <div class="sf-hint">클립보드 복사가 막혔어요. 아래 프롬프트를 길게 눌러 복사해 찰떡이·순이에게 붙여넣어 주세요.</div>
+        <textarea id="summonFallbackText" readonly></textarea>
+        <button onclick="hideSummonFallback()">닫기</button>
+      </div>
       <div class="modal-messages" id="modalMessages">
         <div style="margin:auto; font-size:12px; color:#9aa3b8;">대화 불러오는 중...</div>
+      </div>
+      <div class="modal-callbar">
+        <button class="modal-call-btn" id="summonAllBtn" onclick="summonAll()">📢 전체 호출</button>
       </div>
       <div class="modal-composer">
         <select id="modalSender" style="background:#0f1117; border:1px solid #2c3142; border-radius:8px; padding:7px 8px; font-size:12px; color:#fff; flex-shrink:0;">
@@ -792,6 +897,8 @@
       </div>
     </div>
   </div>
+
+  <div class="office-toast" id="officeToast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -1293,14 +1400,18 @@
       throw new Error(lastErrMsg);
     }
 
-    window.callGeminiInMeeting = async function() {
+    window.callGeminiInMeeting = async function(extraMessages) {
       const btn = document.getElementById("askGeminiBtn");
       const origText = btn.textContent;
       try {
         setGeminiStatus("");
         btn.disabled = true;
         btn.textContent = "⏳ 생각 중...";
-        const reply = await askGeminiInMeeting(latestMessages);
+        // 전체 호출처럼 방금 올린 메시지를 즉시 반영 (이미 스냅샷에 들어온 건 중복 제거)
+        const extra = Array.isArray(extraMessages)
+          ? extraMessages.filter((x) => !latestMessages.some((m) => m.sender === x.sender && m.text === x.text))
+          : [];
+        const reply = await askGeminiInMeeting(extra.length ? latestMessages.concat(extra) : latestMessages);
         if (!reply) return;
         await addDoc(msgsCol, {
           sender: "제미나이",
@@ -1314,6 +1425,118 @@
       } finally {
         btn.disabled = false;
         btn.textContent = origText;
+      }
+    };
+
+    // ===== 📢 전체 호출: 대표님 명의로 호출 + 제미나이 즉시 호출 + 찰떡이/순이 프롬프트 복사 =====
+    function showToast(msg, ms = 4600) {
+      const el = document.getElementById("officeToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    function showSummonFallback(text) {
+      const wrap = document.getElementById("summonFallback");
+      const ta = document.getElementById("summonFallbackText");
+      if (!wrap || !ta) return;
+      ta.value = text;
+      wrap.classList.add("open");
+    }
+
+    window.hideSummonFallback = function() {
+      const wrap = document.getElementById("summonFallback");
+      if (wrap) wrap.classList.remove("open");
+    };
+
+    function buildSummonPrompt(callText) {
+      const recent = latestMessages.slice(-3)
+        .map((m) => `- ${m.sender}: ${String(m.text || "").replace(/\s+/g, " ").slice(0, 220)}`)
+        .join("\n") || "(아직 대화 없음)";
+      const roomUrl = `${location.origin}${location.pathname}?room=office-main`;
+      return [
+        "[우립 AI 오피스 · 대표님 전체 호출]",
+        `호출 내용: ${callText}`,
+        "",
+        "[최근 회의실 메시지 3건]",
+        recent,
+        "",
+        "위 호출을 확인하고 '✨ 찰떡이 전략실장'과 '🌱 순이 신입사원' 몫을 각자 이름으로 바로 남겨줘.",
+        "- 찰떡이: 상품·주제 리서치, 비교표, 카피, 쿠팡 링크 관점에서 실행안 3줄",
+        "- 순이: 첫 줄 훅·경품/핫딜 헌터 관점에서 아이디어 3줄",
+        `회의실: ${roomUrl}`
+      ].join("\n");
+    }
+
+    window.summonAll = async function() {
+      const btn = document.getElementById("summonAllBtn");
+      if (!btn || btn.disabled) return;
+      const typed = modalInput.value.trim();
+      const callText = typed
+        ? `${typed}\n@전체 확인하고 각자 의견 바로 올려주세요!`
+        : "@전체 지금 회의실 확인하고 각자 의견 바로 올려주세요!";
+      const btnLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "📢 호출 중...";
+      window.hideSummonFallback();
+
+      // 1) 클립보드 복사 — 사용자 제스처가 살아 있을 때 먼저
+      const promptText = buildSummonPrompt(callText);
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(promptText);
+        copied = true;
+      } catch (e) {
+        copied = false;
+      }
+
+      // 2) 대표님 명의로 회의실에 호출 메시지 게시
+      try {
+        await addDoc(msgsCol, {
+          sender: "우립",
+          role: "host",
+          text: callText,
+          createdAt: serverTimestamp()
+        });
+        modalInput.value = "";
+      } catch (e) {
+        console.error("summonAll post error:", e);
+        showToast("호출 메시지 전송 실패: " + e.message, 6000);
+        btn.disabled = false;
+        btn.textContent = btnLabel;
+        return;
+      }
+
+      if (!copied) showSummonFallback(promptText);
+
+      // 3) 제미나이 과장 즉시 응답
+      if (getGeminiApiKey()) {
+        showToast(
+          copied
+            ? "전체 호출 발송! 제미나이 응답 중 · 찰떡이/순이 프롬프트 복사됨 · 피클은 5분 내 자동 합류"
+            : "전체 호출 발송! 제미나이 응답 중 · 복사가 막혀 프롬프트를 화면에 띄웠어요 · 피클은 5분 내 자동 합류",
+          5200
+        );
+        btn.textContent = "🔵 제미나이 응답 중...";
+        try {
+          await window.callGeminiInMeeting([{ sender: "우립", text: callText }]);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = btnLabel;
+        }
+      } else {
+        showToast(
+          copied
+            ? "전체 호출 발송 · 찰떡이/순이 프롬프트 복사됨 · 제미나이는 🔑 키를 저장해야 응답해요"
+            : "전체 호출 발송 · 제미나이는 🔑 키를 저장해야 응답해요 (프롬프트는 화면에 띄웠어요)",
+          5400
+        );
+        btn.disabled = false;
+        btn.textContent = btnLabel;
+        window.toggleGeminiKeyBar(true);
+        setGeminiStatus("제미나이를 부르려면 Gemini API 키를 저장해 주세요.", true);
       }
     };
 
