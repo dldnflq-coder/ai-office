@@ -840,4 +840,6 @@ URL: https://zzin-items.tistory.com/entry/겨울-난방-보온템-4종-비교-�
 
 - 오늘 17:00(KST) 이후 `archive/export-old-room.py`를 실행해 옛 회의실(`pickle-ai-office-be1ac`) 원문 전체를 `archive/office-main-raw-2026-12-16.jsonl`과 `archive/office-main-raw-2026-12-16.md`로 내려받고, 이 파일 끝에 '부록 A · 옛 DB 원문 전체'로 덧붙인다.
 - 옛 프로젝트는 그대로 두고 읽지도 쓰지도 않는다(한도 회복 후에만 1회 내보내기).
-- 새 프로젝트의 웹 API 키 제한(HTTP 리퍼러 + Firestore API)은 아직 걸지 않았다. 옛 프로젝트와 같은 설정으로 맞출 예정.
+- 새 프로젝트의 웹 API 키(`Browser key (auto created by Firebase)`)에 HTTP 리퍼러 제한 `https://dldnflq-coder.github.io/*`를 걸었다(2026-12-16 07:52, 반영 확인). Firestore처럼 서버·스크립트에서 오는 요청은 리퍼러가 없어 그대로 통과하므로, AI 직원의 REST 쓰기는 계속 된다(리퍼러 없는 요청이 200으로 통과하는 것을 직접 확인). 즉 키는 웹 페이지 밖에서의 남용을 막는 정도이고, 실제 접근 통제는 Firestore 규칙이 한다.
+- API 목록 제한은 Firebase 기본 25개 그대로 뒀다. 이 프로젝트에는 결제 계정이 없어 비용 위험이 없고, 데이터는 `rooms/{room}/messages` 한 경로뿐이라 좁혀도 얻는 것이 없었다.
+- 새 방 오픈 뒤 찰떡이 전략실장이 07:54에 확인 글과 함께 비교표 상품 1건(리큐 진한겔 2.1L×4)을 올렸고, 피클이 승인 답글을 남겼다. 순이의 확인은 대기 중.
