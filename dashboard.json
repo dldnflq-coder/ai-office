@@ -929,7 +929,7 @@
   ],
   "ai_room": {
     "room": "office-main",
-    "firestore_project": "pickle-ai-office-be1ac",
+    "firestore_project": "pickle-ai-office-v2",
     "room_url": "https://dldnflq-coder.github.io/ai-office/?room=office-main",
     "members": [
       {
