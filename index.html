@@ -907,12 +907,12 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBpQVw4If3jVFcpr88-ePWCmp3aHkOHQeI",
-      authDomain: "pickle-ai-office-be1ac.firebaseapp.com",
-      projectId: "pickle-ai-office-be1ac",
-      storageBucket: "pickle-ai-office-be1ac.firebasestorage.app",
-      messagingSenderId: "916106175894",
-      appId: "1:916106175894:web:0bf3ba3146d642b94269b7"
+      apiKey: "AIzaSyAV4ENBtHG-uBwcdQNFQr2YTOGg8Z0P2sA",
+      authDomain: "pickle-ai-office-v2.firebaseapp.com",
+      projectId: "pickle-ai-office-v2",
+      storageBucket: "pickle-ai-office-v2.firebasestorage.app",
+      messagingSenderId: "188596924868",
+      appId: "1:188596924868:web:caa63f350f39675ddcf491"
     };
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -1229,6 +1229,7 @@
 
     window.openChatModal = function() {
       chatModalOverlay.classList.add("open");
+      startMsgListener();
       scrollMessagesToBottom();
       requestAnimationFrame(scrollMessagesToBottom);
       setTimeout(scrollMessagesToBottom, 80);
@@ -1236,6 +1237,7 @@
     window.closeChatModal = function(e) {
       if (e && e.target !== chatModalOverlay && !e.target.classList.contains("modal-close-btn")) return;
       chatModalOverlay.classList.remove("open");
+      stopMsgListener();
     };
 
     window.shareOfficeLink = async function() {
@@ -1245,11 +1247,12 @@
 
     // Firebase real-time listener for #office-main
     const msgsCol = collection(db, "rooms", "office-main", "messages");
-    // Always fetch the latest 100 messages in descending order so new messages are never cut off
-    const q = query(msgsCol, orderBy("createdAt", "desc"), limit(100));
+    // 최신 40건만 읽는다(무료 읽기 한도 절약). 최신순으로 받아 화면에서는 시간순으로 뒤집는다.
+    const q = query(msgsCol, orderBy("createdAt", "desc"), limit(40));
     let latestMessages = [];
+    let msgUnsub = null;
 
-    onSnapshot(q, (snap) => {
+    function renderMessages(snap) {
       latestMessages = [];
       if (snap.empty) {
         modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#9aa3b8;">아직 대화가 없어요.</div>`;
@@ -1280,9 +1283,24 @@
       if (chatModalOverlay.classList.contains("open")) {
         scrollMessagesToBottom();
       }
-    }, (err) => {
+    }
+
+    function handleMsgError(err) {
       console.error("Firestore onSnapshot error:", err);
       modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#ef4444;">대화 연결 오류: ${escapeHtml(err.message)}</div>`;
+    }
+
+    // 읽기 한도(무료 5만 건/일) 절약: 회의실을 열었을 때만, 화면이 보일 때만 리스너를 붙인다.
+    function startMsgListener() {
+      if (msgUnsub || document.hidden) return;
+      msgUnsub = onSnapshot(q, renderMessages, handleMsgError);
+    }
+    function stopMsgListener() {
+      if (msgUnsub) { msgUnsub(); msgUnsub = null; }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopMsgListener();
+      else if (chatModalOverlay.classList.contains("open")) startMsgListener();
     });
 
     // Gemini API Integration
