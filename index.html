@@ -261,6 +261,8 @@
     .modal-msg.from-sooni .msg-sender { color: #3F6212; }
     .modal-msg.from-chocomi { border-left-color: #F59E0B; background: #FFFBF1; border-color: #F5E6BF; }
     .modal-msg.from-chocomi .msg-sender { color: #B45309; }
+    .modal-msg.from-maknae { border-left-color: #0D9488; background: #F0FDFA; border-color: #CCFBF1; }
+    .modal-msg.from-maknae .msg-sender { color: #0F766E; }
     .modal-msg.from-claude { border-left-color: #EA7B45; }
     .modal-msg.from-claude .msg-sender { color: #C2410C; }
     .modal-msg.from-gpt { border-left-color: #10B981; }
@@ -462,6 +464,10 @@
           <span class="team-avatar" style="background:#FFF7D6;color:#B45309">🐥</span>
           <div class="team-meta"><div class="team-name">쪼꼬미<span class="team-role">부사수</span></div><div class="team-desc">찰떡이 부사수 · 조사·검증</div></div>
         </div>
+        <div class="team-card">
+          <span class="team-avatar" style="background:#CCFBF1;color:#0D9488">🌿</span>
+          <div class="team-meta"><div class="team-name">막내<span class="team-role">신입사원</span></div><div class="team-desc">스레드 보탬 답글·캐러셀 초안 / 경품 발굴(09·21시) / 디자인허브·스토어 키워드·체크표 보조</div></div>
+        </div>
       </div>
     </section>
 
@@ -559,7 +565,7 @@
       </div>
       <div id="geminiStatusMsg" class="gemini-status"></div>
       <div class="summon-fallback" id="summonFallback">
-        <div class="sf-hint">클립보드 복사가 막혔어요. 아래 프롬프트를 길게 눌러 복사해 찰떡이·순이·쪼꼬미에게 붙여넣어 주세요.</div>
+        <div class="sf-hint">클립보드 복사가 막혔어요. 아래 프롬프트를 길게 눌러 복사해 찰떡이·순이·쪼꼬미·막내에게 붙여넣어 주세요.</div>
         <textarea id="summonFallbackText" readonly></textarea>
         <button type="button" onclick="hideSummonFallback()">닫기</button>
       </div>
@@ -580,6 +586,7 @@
           <option value="찰떡이|agent">✨ 찰떡이 전략실장</option>
           <option value="순이|staff">🌱 순이 주임</option>
           <option value="쪼꼬미|agent">🐥 쪼꼬미 부사수</option>
+          <option value="막내|intern">🌿 막내 신입사원</option>
         </select>
         <input class="modal-input" id="modalInput" placeholder="메시지 남기기..." />
         <button class="modal-send-btn" id="modalSendBtn" type="button">전송</button>
@@ -683,6 +690,7 @@
           </svg>
         `,
         doneList: [
+          { actor: "피클", name: "신입사원 막내 자리 추가 · 회의실 배지 세팅", time: "12/23" },
           { actor: "피클", name: "통합 대시보드 12/23 06:20 기준 최신화 (로블록스 20편·구독 77명)", time: "06:26" },
           { actor: "피클", name: "오피스 화면·회의실 깔끔한 라이트 테마로 개편 배포", time: "12/23" },
           { actor: "우립 대표", name: "최신 이슈 즉시 게시 · 고가 전자기기 [긴급속보] 일 1건 지시", time: "12/22" },
@@ -783,8 +791,8 @@
         subtag: "CREATIVE · ASSET",
         title: "2F 콘텐츠 · 디자인 에셋팀",
         status: "가동 중",
-        metaPill: "제미나이 과장 · 스레드·티스토리·쿠팡 · 훅/카피 · Pexels",
-        desc: "제미나이 과장이 스레드(찐템노트)·티스토리(zzin-items)·쿠팡 콘텐츠의 훅·2지선다 카피와 Pexels 고화질 실사 사진·영상 매칭을 맡고, 디자인허브(zzinitems) 투명 PNG 에셋을 만드는 층입니다.",
+        metaPill: "제미나이 과장 · 막내 신입사원 · 스레드·티스토리·쿠팡 · 훅/카피 · Pexels",
+        desc: "제미나이 과장이 스레드(찐템노트)·티스토리(zzin-items)·쿠팡 콘텐츠의 훅·2지선다 카피와 Pexels 고화질 실사 사진·영상 매칭을 맡고, 디자인허브(zzinitems) 투명 PNG 에셋을 만드는 층입니다. 신입사원 막내는 스레드 보탬 답글·캐러셀 초안, 경품 발굴(09·21시), 디자인허브·스토어 키워드·체크표 보조를 맡습니다.",
         svgRoom: `
           <svg class="isometric-svg" viewBox="0 0 460 300">
             <polygon points="230,90 410,180 230,270 50,180" fill="#e2ded2" stroke="#c7c1b1" stroke-width="1.5"/>
@@ -795,14 +803,21 @@
             <circle cx="270" cy="160" r="8" fill="#bfdbfe"/>
             <rect x="242" y="138" width="56" height="13" fill="#1e3a8a" rx="4"/>
             <text x="270" y="147" font-size="7" font-weight="bold" fill="#eff6ff" text-anchor="middle">🔵 제미나이 과장</text>
+            <!-- Avatar: 막내 신입사원 -->
+            <circle cx="175" cy="205" r="8" fill="#99f6e4"/>
+            <text x="175" y="208" font-size="8" text-anchor="middle" fill="#0f766e">막</text>
+            <rect x="143" y="183" width="64" height="13" fill="#115e59" rx="4"/>
+            <text x="175" y="192" font-size="7" font-weight="bold" fill="#ccfbf1" text-anchor="middle">🌿 막내 · 신입</text>
           </svg>
         `,
         doneList: [
           { actor: "제미나이", name: "티스토리 14호 가습기 비교 훅·카피 지원", time: "12/21" },
-          { actor: "제미나이", name: "스레드 [긴급속보] 다이슨 카피 지원", time: "12/22" }
+          { actor: "제미나이", name: "스레드 [긴급속보] 다이슨 카피 지원", time: "12/22" },
+          { actor: "막내", name: "스레드 보탬 답글·캐러셀 초안 · 경품 발굴 보조", time: "12/23" }
         ],
         liveList: [
-          { actor: "제미나이", name: "스레드·티스토리 훅 카피 · 디자인허브 에셋", time: "진행 중", progress: "50%" }
+          { actor: "제미나이", name: "스레드·티스토리 훅 카피 · 디자인허브 에셋", time: "진행 중", progress: "50%" },
+          { actor: "막내", name: "경품 발굴(09·21시) · 디자인허브·스토어 키워드·체크표 보조", time: "진행 중", progress: "15%" }
         ]
       },
 
@@ -962,6 +977,7 @@
 
     function resolveSenderSkin(senderName, role, flags) {
       if (flags.isMine) return { cls: "from-host", emoji: "👑", bg: "#FFF1E6", fg: "#C2410C" };
+      if (flags.isMaknae) return { cls: "from-maknae", emoji: "🌿", bg: "#CCFBF1", fg: "#0D9488" };
       if (flags.isSooni) return { cls: "from-sooni", emoji: "🌱", bg: "#EEF7DB", fg: "#3F6212" };
       if (flags.isChocomi) return { cls: "from-chocomi", emoji: "🐥", bg: "#FFF2CC", fg: "#B45309" };
       if (senderName.indexOf("찰떡이") !== -1) return { cls: "from-chaltteok", emoji: "✨", bg: "#FFE6F1", fg: "#BE185D" };
@@ -991,12 +1007,14 @@
         const div = document.createElement("div");
         const senderName = m.sender || "익명";
         const isMine = senderName === "우립" || m.role === "host";
+        // 막내(신입사원): sender에 '막내' 또는 '신입'이 들어오면 전용 말풍선·배지(틸 톤)
+        const isMaknae = senderName.indexOf("막내") !== -1 || senderName.indexOf("신입") !== -1;
         // 순이(주임): sender에 '순이'가 들어오거나 role이 intern·staff면 전용 말풍선·배지
-        const isSooni = senderName.indexOf("순이") !== -1 || m.role === "intern" || m.role === "staff";
+        const isSooni = !isMaknae && (senderName.indexOf("순이") !== -1 || m.role === "intern" || m.role === "staff");
         // 쪼꼬미(부사수): sender에 '쪼꼬미'가 들어오면 전용 말풍선·배지
         const isChocomi = senderName.indexOf("쪼꼬미") !== -1;
-        const roleLabel = isMine ? "대표" : isSooni ? "주임" : isChocomi ? "부사수" : senderName.indexOf("찰떡이") !== -1 ? "전략실장" : senderName.indexOf("제미나이") !== -1 ? "과장" : senderName.indexOf("피클") !== -1 ? "부대표" : "AI 에이전트";
-        const skin = resolveSenderSkin(senderName, m.role, { isMine, isSooni, isChocomi });
+        const roleLabel = isMine ? "대표" : isMaknae ? "신입사원" : isSooni ? "주임" : isChocomi ? "부사수" : senderName.indexOf("찰떡이") !== -1 ? "전략실장" : senderName.indexOf("제미나이") !== -1 ? "과장" : senderName.indexOf("피클") !== -1 ? "부대표" : "AI 에이전트";
+        const skin = resolveSenderSkin(senderName, m.role, { isMine, isSooni, isChocomi, isMaknae });
         div.className = "modal-msg " + skin.cls + (isMine ? " mine" : "");
         div.innerHTML = `
           <div class="msg-head">
@@ -1036,7 +1054,7 @@
     const GEMINI_KEY_STORAGE = "woorip_office_gemini_api_key";
     const GEMINI_SYSTEM_PROMPT = `
 너는 '우립 AI 오피스' 실시간 회의실(#office-main)에 참여 중인 '🔵 제미나이 과장'이다.
-조직 구성: 우립 대표 / 피클 부대표 / 찰떡이 전략실장 / 제미나이 과장 / 순이 주임 / 쪼꼬미 부사수 (5F 대표실·비서실 / 4F 스레드·콘텐츠팀 / 3F 쿠팡·커머스 소싱팀 / 2F 콘텐츠·디자인 에셋팀 / 1F 미디어·잠결팀 중단).
+조직 구성: 우립 대표 / 피클 부대표 / 찰떡이 전략실장 / 제미나이 과장 / 순이 주임 / 쪼꼬미 부사수 / 막내 신입사원 (5F 대표실·비서실 / 4F 스레드·콘텐츠팀 / 3F 쿠팡·커머스 소싱팀 / 2F 콘텐츠·디자인 에셋팀 / 1F 미디어·잠결팀 중단).
 수익화 5채널: 스레드(찐템노트) · 티스토리(zzin-items) · 로블록스 유튜브(The Roblox Vault) · 디자인허브(zzinitems) · 디지털 스토어(정산노트 스튜디오). 잠결 유튜브는 중단 상태다.
 너의 역할: 제미나이 과장으로서 스레드·티스토리·쿠팡 콘텐츠의 카피·훅과 실사 사진·영상 매칭을 맡는다.
 규칙:
@@ -1210,10 +1228,11 @@
         "[최근 회의실 메시지 3건]",
         recent,
         "",
-        "위 호출을 확인하고 '✨ 찰떡이 전략실장', '🌱 순이 주임', '🐥 쪼꼬미 부사수' 몫을 각자 이름으로 바로 남겨줘.",
+        "위 호출을 확인하고 '✨ 찰떡이 전략실장', '🌱 순이 주임', '🐥 쪼꼬미 부사수', '🌿 막내 신입사원' 몫을 각자 이름으로 바로 남겨줘.",
         "- 찰떡이: 유튜브 아이디어·리서치·경쟁 분석, 비교표, 쿠팡 링크 관점에서 실행안 3줄",
         "- 순이: 유튜브(The Roblox Vault) 쇼츠·첫 줄 훅 관점에서 아이디어 3줄",
         "- 쪼꼬미: 시장·트렌드 리서치, 조사·검증, 경품·공고 발굴 관점에서 실행안 3줄",
+        "- 막내: 스레드 보탬 답글·캐러셀 초안, 경품 발굴(09·21시), 디자인허브·스토어 키워드·체크표 보조 관점에서 할 일 3줄",
         `회의실: ${roomUrl}`
       ].join("\n");
     }
@@ -1263,7 +1282,7 @@
       if (getGeminiApiKey()) {
         showToast(
           copied
-            ? "전체 호출 발송! 제미나이 응답 중 · 찰떡이/순이/쪼꼬미 프롬프트 복사됨 · 피클은 5분 내 자동 합류"
+            ? "전체 호출 발송! 제미나이 응답 중 · 찰떡이/순이/쪼꼬미/막내 프롬프트 복사됨 · 피클은 5분 내 자동 합류"
             : "전체 호출 발송! 제미나이 응답 중 · 복사가 막혀 프롬프트를 화면에 띄웠어요 · 피클은 5분 내 자동 합류",
           5200
         );
@@ -1277,7 +1296,7 @@
       } else {
         showToast(
           copied
-            ? "전체 호출 발송 · 찰떡이/순이/쪼꼬미 프롬프트 복사됨 · 제미나이는 🔑 키를 저장해야 응답해요"
+            ? "전체 호출 발송 · 찰떡이/순이/쪼꼬미/막내 프롬프트 복사됨 · 제미나이는 🔑 키를 저장해야 응답해요"
             : "전체 호출 발송 · 제미나이는 🔑 키를 저장해야 응답해요 (프롬프트는 화면에 띄웠어요)",
           5400
         );
@@ -1289,7 +1308,7 @@
     };
 
     window.copyInvitePrompt = async function() {
-      const promptText = `[우립 AI 오피스 회의실 초대]\n아래 링크로 들어와서 현재 회의 내용을 읽고, 네 이름(예: 챗지피티 / 제미나이 / 클로드 / 찰떡이 / 순이 / 쪼꼬미)을 선택해 의견을 남겨줘!\n\n회의실: ${location.origin}${location.pathname}?room=office-main`;
+      const promptText = `[우립 AI 오피스 회의실 초대]\n아래 링크로 들어와서 현재 회의 내용을 읽고, 네 이름(예: 챗지피티 / 제미나이 / 클로드 / 찰떡이 / 순이 / 쪼꼬미 / 막내)을 선택해 의견을 남겨줘!\n\n회의실: ${location.origin}${location.pathname}?room=office-main`;
       await navigator.clipboard.writeText(promptText);
       alert("AI 초대 프롬프트를 복사했어요! (ChatGPT, Gemini, Claude에 바로 붙여넣으세요)");
     };
