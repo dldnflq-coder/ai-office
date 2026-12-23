@@ -303,6 +303,196 @@
     }
     .office-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    /* ---------- Daily task board (직원별 시간별 할 일) ---------- */
+    .daily-panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+      padding: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px;
+      margin-top: 8px;
+    }
+    .dt-datebar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dt-arrow {
+      width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text-sub); font-size: 11px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dt-arrow:active { transform: scale(.95); }
+    .dt-date-center { flex: 1 1 110px; min-width: 0; text-align: center; }
+    .dt-date-main { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .dt-date-sub { font-size: 10.5px; color: var(--text-faint); margin-top: 1px; font-weight: 600; }
+    .dt-date-sub.is-today { color: var(--ok); font-weight: 800; }
+    .dt-date-input {
+      height: 34px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2);
+      padding: 0 7px; font-size: 12px; color: var(--text-sub); font-family: inherit; width: 128px; flex-shrink: 0;
+    }
+    .dt-today-btn {
+      height: 34px; border: 1px solid var(--accent); background: var(--accent-soft); color: #3730A3;
+      border-radius: 11px; padding: 0 11px; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .dt-today-btn:active { transform: scale(.95); }
+
+    .dt-daychips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .dt-daychips::-webkit-scrollbar { display: none; }
+    .dt-daychip {
+      flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface); color: var(--text-sub);
+      border-radius: 10px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .dt-daychip.today { border-color: #C7D2FE; }
+    .dt-daychip.active { background: var(--accent-soft); border-color: var(--accent); color: #3730A3; }
+
+    .dt-tabs { display: flex; gap: 5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px; padding: 4px; }
+    .dt-tab {
+      flex: 1 1 0; border: none; background: transparent; color: var(--text-sub); border-radius: 10px;
+      padding: 8px 5px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; letter-spacing: -0.02em;
+    }
+    .dt-tab.active { background: var(--surface); color: #3730A3; box-shadow: var(--shadow-sm); }
+    .dt-addform[hidden] { display: none; }
+
+    .dt-chipbar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .dt-chipbar::-webkit-scrollbar { display: none; }
+    .dt-chip {
+      flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-sub);
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px; transition: background .12s ease, border-color .12s ease, transform .12s ease;
+    }
+    .dt-chip:active { transform: scale(.96); }
+    .dt-chip.active { background: var(--accent-soft); border-color: var(--accent); color: #3730A3; }
+    .dt-chip[data-emp="막내"].active { background: #CCFBF1; border-color: #0D9488; color: #0F766E; }
+
+    .dt-addform { background: var(--surface-2); border: 1px solid var(--line); border-radius: 15px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .dt-add-label { font-size: 11px; font-weight: 800; color: var(--text-faint); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dt-add-hint { font-weight: 600; }
+    .dt-add-row { display: flex; gap: 6px; }
+    .dt-add-row select, .dt-add-row input[type="time"], .dt-add-row input[type="text"] {
+      border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px;
+      padding: 8px 9px; font-size: 13px; color: var(--text); min-width: 0; font-family: inherit; height: 36px;
+    }
+    .dt-add-row select { flex: 0 0 124px; }
+    .dt-add-row input[type="time"] { flex: 0 0 112px; }
+    .dt-add-row input[type="text"] { flex: 1 1 auto; }
+    .dt-add-row select:focus, .dt-add-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,91,214,.12); }
+    .dt-add-btn {
+      border: none; background: var(--accent); color: #fff; border-radius: 10px; padding: 0 14px;
+      font-size: 13px; font-weight: 800; cursor: pointer; flex: 0 0 auto; height: 36px;
+    }
+    .dt-add-btn:active { transform: scale(.97); }
+    .dt-add-btn:disabled { opacity: .6; }
+
+    .dt-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+    .dt-board.single { grid-template-columns: 1fr; }
+    .dt-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; box-shadow: var(--shadow-sm); min-width: 0; }
+    .dt-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .dt-avatar { width: 32px; height: 32px; border-radius: 11px; flex: 0 0 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; }
+    .dt-who { min-width: 0; flex: 1; }
+    .dt-name { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .dt-role { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--surface-2); color: var(--text-sub); }
+    .dt-count { font-size: 11px; font-weight: 800; color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dt-count.all-done { color: var(--ok); }
+    .dt-progress { height: 4px; border-radius: 999px; background: #E8EAF2; overflow: hidden; margin: 0 0 9px; }
+    .dt-progress-fill { height: 100%; border-radius: 999px; background: var(--ok); transition: width .2s ease; }
+    .dt-rows { display: flex; flex-direction: column; gap: 5px; }
+    .dt-row { display: flex; align-items: center; gap: 7px; padding: 6px 7px; background: var(--surface-2); border-radius: 10px; border: 1px solid transparent; }
+    .dt-row.done { background: #F4FBF7; border-color: #DFF2E7; }
+    .dt-time {
+      flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--text-sub); background: var(--surface);
+      border: 1px solid var(--line); border-radius: 7px; padding: 2px 5px; font-variant-numeric: tabular-nums;
+    }
+    .dt-row.done .dt-time { color: var(--ok); border-color: #C8E9D8; }
+    .dt-task { flex: 1; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--text); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+    .dt-row.done .dt-task { color: var(--text-faint); text-decoration: line-through; text-decoration-color: rgba(141,148,165,.55); }
+    .dt-check {
+      flex: 0 0 auto; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-faint);
+      border-radius: 999px; padding: 3px 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .02em;
+      cursor: pointer; min-width: 56px; text-align: center; white-space: nowrap;
+    }
+    .dt-check.done { background: var(--ok-soft); border-color: #BFE8D6; color: var(--ok); }
+    .dt-check:active { transform: scale(.95); }
+    .dt-del {
+      flex: 0 0 auto; border: none; background: none; color: var(--text-faint); font-size: 12px; line-height: 1;
+      cursor: pointer; padding: 3px 2px; opacity: .45;
+    }
+    .dt-del:hover { opacity: 1; color: #B91C1C; }
+    .dt-empty { text-align: center; color: var(--text-faint); font-size: 12px; padding: 12px 6px; border: 1px dashed var(--line-strong); border-radius: 11px; }
+
+    /* 자기평가 & 회고 (18:00) */
+    .dt-eval { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); display: flex; flex-direction: column; gap: 6px; }
+    .dt-eval-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .dt-eval-title { font-size: 11.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .dt-eval-badge {
+      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--stop-soft); color: var(--stop); white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .dt-eval-badge.has { background: var(--ok-soft); color: var(--ok); }
+    .dt-eval-wait { font-size: 10.5px; color: var(--text-faint); line-height: 1.4; }
+    .dt-eval-row { display: flex; align-items: center; gap: 6px; }
+    .dt-score-wrap { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--text-sub); }
+    .dt-score-input {
+      width: 70px; height: 32px; border: 1px solid var(--line-strong); border-radius: 9px; padding: 4px 6px;
+      font-size: 13px; font-weight: 800; color: var(--text); text-align: center; background: var(--surface);
+      font-variant-numeric: tabular-nums; font-family: inherit;
+    }
+    .dt-save-btn {
+      margin-left: auto; border: none; background: var(--accent); color: #fff; border-radius: 9px;
+      padding: 0 12px; font-size: 12px; font-weight: 800; height: 32px; cursor: pointer; flex-shrink: 0;
+    }
+    .dt-save-btn:active { transform: scale(.96); }
+    .dt-save-btn:disabled { opacity: .6; }
+    .dt-eval-comment {
+      width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; padding: 7px 9px;
+      font-size: 12px; line-height: 1.45; color: var(--text); background: var(--surface);
+      resize: vertical; min-height: 52px; font-family: inherit;
+    }
+    .dt-score-input:focus, .dt-eval-comment:focus, .dt-fb-input:focus, .dt-fb-author-select:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,91,214,.12);
+    }
+    .dt-eval-meta { font-size: 10px; color: var(--text-faint); line-height: 1.35; }
+
+    /* 피드백 답글 */
+    .dt-fb { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+    .dt-fb-title { font-size: 11px; font-weight: 800; color: var(--text-sub); display: flex; align-items: center; gap: 5px; }
+    .dt-fb-count { font-size: 10px; color: var(--text-faint); font-weight: 700; }
+    .dt-fb-list { display: flex; flex-direction: column; gap: 4px; }
+    .dt-fb-item { background: #F7F8FC; border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; }
+    .dt-fb-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 2px; }
+    .dt-fb-author { font-size: 11px; font-weight: 800; color: var(--text); }
+    .dt-fb-kind { font-size: 9.5px; font-weight: 800; border-radius: 999px; padding: 1px 6px; }
+    .dt-fb-kind.fix { background: #FFF3E2; color: #B45309; }
+    .dt-fb-kind.good { background: var(--ok-soft); color: var(--ok); }
+    .dt-fb-kind.suggest { background: var(--accent-soft); color: #4338CA; }
+    .dt-fb-time { font-size: 9.5px; color: var(--text-faint); margin-left: auto; }
+    .dt-fb-text { font-size: 11.5px; color: #1C2230; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+    .dt-fb-empty { font-size: 10.5px; color: var(--text-faint); padding: 2px 0; }
+    .dt-fb-form { display: flex; flex-direction: column; gap: 5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px; }
+    .dt-fb-row1 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .dt-fb-author-select {
+      height: 28px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface);
+      font-size: 11.5px; font-weight: 700; color: var(--text); padding: 0 4px; max-width: 112px; font-family: inherit;
+    }
+    .dt-fb-kinds { display: flex; gap: 4px; }
+    .dt-kind-chip {
+      border: 1px solid var(--line); background: var(--surface); color: var(--text-sub); border-radius: 999px;
+      padding: 3px 7px; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .dt-kind-chip.active[data-kind="고칠 점"] { background: #FFF3E2; border-color: #F2C078; color: #B45309; }
+    .dt-kind-chip.active[data-kind="잘한 점"] { background: var(--ok-soft); border-color: #BFE8D6; color: var(--ok); }
+    .dt-kind-chip.active[data-kind="제안"] { background: var(--accent-soft); border-color: var(--accent); color: #4338CA; }
+    .dt-fb-row2 { display: flex; gap: 5px; }
+    .dt-fb-input {
+      flex: 1; min-width: 0; height: 32px; border: 1px solid var(--line-strong); border-radius: 9px;
+      padding: 4px 8px; font-size: 12px; color: var(--text); background: var(--surface); font-family: inherit;
+    }
+    .dt-fb-btn {
+      flex: 0 0 auto; height: 32px; border: 1px solid var(--accent); background: var(--accent-soft); color: #3730A3;
+      border-radius: 9px; padding: 0 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .dt-fb-btn:active { transform: scale(.96); }
+    .dt-fb-btn:disabled { opacity: .6; }
+    .dt-sync-btn {
+      background: none; border: none; color: var(--accent); font-size: 11px; font-weight: 800;
+      cursor: pointer; padding: 0 0 0 6px;
+    }
+    .dt-sync-btn:disabled { opacity: .5; }
+
     /* ---------- Desktop enhancements ---------- */
     @media (min-width: 720px) {
       .chat-modal-overlay { align-items: center; padding: 24px; }
@@ -312,6 +502,10 @@
       .topbar { padding: 20px 16px 12px; }
     }
     @media (max-width: 719px) {
+      .daily-panel { padding: 12px; }
+      .dt-board { grid-template-columns: 1fr; }
+      .dt-date-center { flex-basis: 96px; }
+      .dt-date-input { width: 122px; font-size: 11.5px; }
       .channels-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .channels-grid > .channel-card:nth-child(5) { grid-column: span 2; }
       .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -338,6 +532,8 @@
       .modal-close-btn { padding: 2px 2px; }
     }
     @media (max-width: 380px) {
+      .dt-add-row select { flex: 0 0 108px; }
+      .dt-add-row input[type="time"] { flex: 0 0 100px; }
       .summary-value { font-size: 13.5px; }
       .chat-fab { padding: 11px 15px; font-size: 12.5px; }
       .modal-composer select { max-width: 92px; }
@@ -397,6 +593,52 @@
         <div class="summary-sub">링크페이지 최신화 · 로블록스 쇼츠 21호 공개(04:25)</div>
       </div>
     </div>
+
+    <!-- Daily task board: 직원별 · 날짜별 · 시간별 할 일 -->
+    <section aria-label="직원별 시간별 할 일">
+      <div class="section-head">
+        <span class="section-title">직원별 시간별 할 일</span>
+        <span class="section-note"><span id="dtSyncNote">불러오는 중…</span><button type="button" class="dt-sync-btn" id="dtRefreshBtn" title="Firestore에서 다시 불러오기">↻ 새로고침</button></span>
+      </div>
+      <div class="daily-panel">
+        <div class="dt-datebar" role="group" aria-label="날짜 선택">
+          <button type="button" class="dt-arrow" id="dtPrevBtn" aria-label="이전 날짜">◀</button>
+          <div class="dt-date-center">
+            <div class="dt-date-main" id="dtDateMain">2026-12-24 목</div>
+            <div class="dt-date-sub is-today" id="dtDateSub">오늘</div>
+          </div>
+          <button type="button" class="dt-arrow" id="dtNextBtn" aria-label="다음 날짜">▶</button>
+          <input type="date" class="dt-date-input" id="dtDateInput" aria-label="날짜 직접 선택" />
+          <button type="button" class="dt-today-btn" id="dtTodayBtn" hidden>오늘</button>
+        </div>
+
+        <div class="dt-daychips" id="dtDayChips" role="group" aria-label="최근 날짜 바로가기"></div>
+
+        <div class="dt-tabs" role="tablist" aria-label="일일 보드 구분">
+          <button type="button" class="dt-tab active" role="tab" aria-selected="true" data-tab="tasks" id="dtTabTasks">📋 시간별 할 일</button>
+          <button type="button" class="dt-tab" role="tab" aria-selected="false" data-tab="evals" id="dtTabEvals">📝 18:00 자기평가·피드백</button>
+        </div>
+
+        <div class="dt-chipbar" id="dtEmpChips" role="group" aria-label="직원 선택"></div>
+
+        <form class="dt-addform" id="dtAddForm" autocomplete="off">
+          <div class="dt-add-label">
+            <span>새 할 일 적기</span>
+            <span class="dt-add-hint">직원 · 시간 · 내용</span>
+          </div>
+          <div class="dt-add-row">
+            <select id="dtAddEmployee" aria-label="직원 선택"></select>
+            <input type="time" id="dtAddTime" aria-label="시간" required />
+          </div>
+          <div class="dt-add-row">
+            <input type="text" id="dtAddText" placeholder="예) 08:15 Threads 단문 글 발행" maxlength="140" aria-label="할 일 내용" required />
+            <button type="submit" class="dt-add-btn" id="dtAddBtn">추가</button>
+          </div>
+        </form>
+
+        <div class="dt-board" id="dtBoard" aria-live="polite"></div>
+      </div>
+    </section>
 
     <!-- 5 monetization channels -->
     <section aria-label="수익화 5채널">
@@ -606,7 +848,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp
+      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp,
+      getDocs, where, doc, setDoc, updateDoc, deleteDoc, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -931,6 +1174,676 @@
 
     // Initial render
     renderFloor("5F");
+
+    // ===== 직원별 · 날짜별 · 시간별 할 일 보드 (rooms/daily-tasks/messages) =====
+    const DAILY_COL = collection(db, "rooms", "daily-tasks", "messages");
+    const DAILY_EMPLOYEES = [
+      { name: "피클", role: "부대표", emoji: "ㅇ", bg: "#F1EBFF", fg: "#6D28D9" },
+      { name: "찰떡이", role: "전략실장", emoji: "✨", bg: "#FFEAF4", fg: "#BE185D" },
+      { name: "제미나이", role: "과장", emoji: "🔵", bg: "#E8F1FF", fg: "#1D4ED8" },
+      { name: "순이", role: "주임", emoji: "🌱", bg: "#F0F8DD", fg: "#3F6212" },
+      { name: "쪼꼬미", role: "부사수", emoji: "🐥", bg: "#FFF7D6", fg: "#B45309" },
+      { name: "막내", role: "신입사원", emoji: "🌿", bg: "#CCFBF1", fg: "#0D9488" }
+    ];
+    // 2026-12-24 오늘 실제 시간별 할 일 시드 (저장소 기본값 · Firestore에 시드 문서가 없으면 1회 기록)
+    const DAILY_SEEDS = {
+      "2026-12-24": [
+        { time: "05:43", employee: "피클", task: "아침 브리핑", done: true },
+        { time: "08:00", employee: "피클", task: "정기회의 진행", done: false },
+        { time: "08:15", employee: "피클", task: "Threads(단문·조회수)", done: false },
+        { time: "11:00", employee: "피클", task: "경품 전수 응모", done: false },
+        { time: "13:00", employee: "피클", task: "정기회의", done: false },
+        { time: "14:00", employee: "피클", task: "티스토리 15호 발행", done: false },
+        { time: "15:00", employee: "피클", task: "Threads(단문·조회수)", done: false },
+        { time: "18:00", employee: "피클", task: "정기회의", done: false },
+        { time: "20:30", employee: "피클", task: "Threads(장문·팔로워)", done: false },
+        { time: "22:00", employee: "피클", task: "Threads(장문·결산)", done: false },
+
+        { time: "06:30", employee: "찰떡이", task: "로블록스 무료 아이템 조사", done: false },
+        { time: "08:00", employee: "찰떡이", task: "전국 트렌드 후보 3개", done: false },
+        { time: "09:00", employee: "찰떡이", task: "경품 발굴 5건+", done: false },
+        { time: "15:30", employee: "찰떡이", task: "로블록스 조사", done: false },
+        { time: "21:00", employee: "찰떡이", task: "경품 발굴 5건+", done: false },
+        { time: "21:30", employee: "찰떡이", task: "로블록스 조사", done: false },
+
+        { time: "08:00", employee: "제미나이", task: "정기회의 안건 점검", done: false },
+        { time: "13:00", employee: "제미나이", task: "오후 초안 점검", done: false },
+        { time: "18:00", employee: "제미나이", task: "저녁 안건 점검 (호출 시 응답)", done: false },
+
+        { time: "04:25", employee: "순이", task: "쇼츠 23호 공개 완료", done: true },
+        { time: "10:00", employee: "순이", task: "22·23호 조회/댓글 모니터링 (유튜브 전담)", done: false },
+
+        { time: "06:30", employee: "쪼꼬미", task: "로블록스 무료 아이템 조사", done: false },
+        { time: "09:00", employee: "쪼꼬미", task: "경품 발굴 5건+", done: false },
+        { time: "11:00", employee: "쪼꼬미", task: "디자인허브 elem17 오탈자 및 키워드 교체 정리", done: false },
+        { time: "15:30", employee: "쪼꼬미", task: "로블록스 조사", done: false },
+        { time: "21:00", employee: "쪼꼬미", task: "경품 발굴 5건+", done: false },
+
+        { time: "09:00", employee: "막내", task: "경품 발굴 5건+", done: false },
+        { time: "10:00", employee: "막내", task: "보탬 답글 후보·캐러셀 초안", done: false },
+        { time: "16:00", employee: "막내", task: "상황 선택형 쇼츠 영어 훅 보조", done: false },
+        { time: "21:00", employee: "막내", task: "경품 발굴 5건+", done: false }
+      ]
+    };
+
+    const DT_WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+    const dtBoard = document.getElementById("dtBoard");
+    const dtSyncNote = document.getElementById("dtSyncNote");
+    const dtDateMain = document.getElementById("dtDateMain");
+    const dtDateSub = document.getElementById("dtDateSub");
+    const dtDateInput = document.getElementById("dtDateInput");
+    const dtTodayBtn = document.getElementById("dtTodayBtn");
+    const dtRefreshBtn = document.getElementById("dtRefreshBtn");
+    const dtAddForm = document.getElementById("dtAddForm");
+    const dtAddEmployee = document.getElementById("dtAddEmployee");
+    const dtAddTime = document.getElementById("dtAddTime");
+    const dtAddText = document.getElementById("dtAddText");
+    const dtAddBtn = document.getElementById("dtAddBtn");
+    const dailyState = { date: dailyDateStr(new Date()), emp: "전체", tab: "tasks", tasks: [], evals: {}, feedbacks: {}, loading: false, loadSeq: 0 };
+    const dailyDrafts = {};
+    const DAILY_FB_AUTHORS = ["피클", "찰떡이", "제미나이", "순이", "쪼꼬미", "막내", "우립 대표"];
+    const DAILY_FB_KINDS = [
+      { label: "고칠 점", cls: "fix" },
+      { label: "잘한 점", cls: "good" },
+      { label: "제안", cls: "suggest" }
+    ];
+
+    function dailyDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+    function dailyParseDate(s) {
+      const parts = String(s || "").split("-").map(Number);
+      return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+    }
+    function dailyAddDays(s, n) {
+      const d = dailyParseDate(s);
+      d.setDate(d.getDate() + n);
+      return dailyDateStr(d);
+    }
+    function dailySeedPrefix(dateStr) {
+      return "s-" + String(dateStr).replace(/-/g, "") + "-";
+    }
+    function getDailyDraft(emp) {
+      const key = `${dailyState.date}|${emp}`;
+      if (!dailyDrafts[key]) dailyDrafts[key] = {};
+      return dailyDrafts[key];
+    }
+    function dailyEvalDocId(dateStr, emp) {
+      const slugs = { "피클": "pickle", "찰떡이": "chaltteok", "제미나이": "gemini", "순이": "sooni", "쪼꼬미": "chocomi", "막내": "maknae" };
+      const slug = slugs[emp] || String(emp).replace(/[\\/]/g, "_");
+      return `e-${String(dateStr).replace(/-/g, "")}-${slug}`;
+    }
+    function dailyKindClass(kind) {
+      return (DAILY_FB_KINDS.find((k) => k.label === kind) || DAILY_FB_KINDS[0]).cls;
+    }
+    function formatDailyClock(ms) {
+      if (!Number.isFinite(ms) || ms <= 0) return "";
+      const d = new Date(ms);
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+    function normalizeDailyEmployee(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      for (const e of DAILY_EMPLOYEES) {
+        if (s === e.name || s === `${e.name} ${e.role}`) return e.name;
+      }
+      for (const e of DAILY_EMPLOYEES) {
+        if (s.indexOf(e.name) !== -1) return e.name;
+      }
+      if (s.indexOf("막내") !== -1 || s.indexOf("신입") !== -1) return "막내";
+      return s;
+    }
+    function normalizeDailyTime(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/^(\d{1,2})[:.](\d{2})$/);
+      if (!m) return s;
+      const hh = Math.min(23, Math.max(0, parseInt(m[1], 10)));
+      const mm = Math.min(59, Math.max(0, parseInt(m[2], 10)));
+      return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    }
+    function buildDailySeedTasks(dateStr) {
+      const list = DAILY_SEEDS[dateStr] || [];
+      const prefix = dailySeedPrefix(dateStr);
+      return list.map((s, i) => ({
+        id: prefix + String(i + 1).padStart(2, "0"),
+        date: dateStr,
+        time: normalizeDailyTime(s.time),
+        employee: normalizeDailyEmployee(s.employee),
+        task: s.task,
+        done: !!s.done,
+        order: i,
+        createdMs: 0,
+        persisted: false,
+        seed: true
+      }));
+    }
+    function sortDailyTasks(list) {
+      return list.slice().sort((a, b) =>
+        String(a.time || "").localeCompare(String(b.time || "")) ||
+        (a.order ?? 9999) - (b.order ?? 9999) ||
+        (a.createdMs || 0) - (b.createdMs || 0) ||
+        String(a.task || "").localeCompare(String(b.task || ""))
+      );
+    }
+    function updateDailyDateUI() {
+      const d = dailyParseDate(dailyState.date);
+      const today = dailyDateStr(new Date());
+      dtDateMain.textContent = `${dailyState.date} ${DT_WEEKDAYS[d.getDay()]}`;
+      const isToday = dailyState.date === today;
+      dtDateSub.textContent = isToday ? "오늘"
+        : dailyState.date === dailyAddDays(today, -1) ? "어제"
+        : dailyState.date === dailyAddDays(today, 1) ? "내일"
+        : "선택한 날짜";
+      dtDateSub.classList.toggle("is-today", isToday);
+      dtDateInput.value = dailyState.date;
+      dtTodayBtn.hidden = isToday;
+      renderDailyDayChips();
+    }
+    function buildDailyDayChips() {
+      const bar = document.getElementById("dtDayChips");
+      if (!bar) return;
+      bar.innerHTML = "";
+      const today = dailyDateStr(new Date());
+      for (let offset = -3; offset <= 3; offset++) {
+        const ds = dailyAddDays(today, offset);
+        const d = dailyParseDate(ds);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dt-daychip" + (ds === today ? " today" : "");
+        btn.dataset.date = ds;
+        btn.textContent = `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}${ds === today ? "(오늘)" : ""}`;
+        btn.setAttribute("aria-pressed", "false");
+        btn.addEventListener("click", () => loadDailyTasks(ds));
+        bar.appendChild(btn);
+      }
+      renderDailyDayChips();
+    }
+    function renderDailyDayChips() {
+      document.querySelectorAll("#dtDayChips .dt-daychip").forEach((chip) => {
+        const on = chip.dataset.date === dailyState.date;
+        chip.classList.toggle("active", on);
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    function renderDailyTabs() {
+      document.querySelectorAll(".dt-tab").forEach((tab) => {
+        const on = tab.dataset.tab === dailyState.tab;
+        tab.classList.toggle("active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      if (dtAddForm) dtAddForm.hidden = dailyState.tab !== "tasks";
+    }
+    function setDailyTab(tab) {
+      dailyState.tab = tab === "evals" ? "evals" : "tasks";
+      renderDailyTabs();
+      renderDailyBoard();
+    }
+    function setDailySync(kind) {
+      if (kind === "loading") dtSyncNote.textContent = "불러오는 중…";
+      else if (kind === "ok") dtSyncNote.textContent = `${dailyState.tasks.length}건 · 동기화됨`;
+      else if (kind === "local") dtSyncNote.textContent = `${dailyState.tasks.length}건 · 저장 연결 실패`;
+      else dtSyncNote.textContent = "—";
+    }
+    function renderDailyEmpChips() {
+      document.querySelectorAll("#dtEmpChips .dt-chip").forEach((chip) => {
+        const on = chip.dataset.emp === dailyState.emp;
+        chip.classList.toggle("active", on);
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    function buildDailyEmpChips() {
+      const bar = document.getElementById("dtEmpChips");
+      if (!bar) return;
+      bar.innerHTML = "";
+      const items = [{ name: "전체", emoji: "👥" }].concat(DAILY_EMPLOYEES.map((e) => ({ name: e.name, emoji: e.emoji })));
+      items.forEach(({ name, emoji }) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "dt-chip";
+        chip.dataset.emp = name;
+        chip.textContent = `${emoji} ${name}`;
+        chip.setAttribute("aria-pressed", "false");
+        chip.addEventListener("click", () => {
+          dailyState.emp = name;
+          if (name !== "전체") dtAddEmployee.value = name;
+          renderDailyEmpChips();
+          renderDailyBoard();
+        });
+        bar.appendChild(chip);
+      });
+      renderDailyEmpChips();
+    }
+    function buildDailyEmployeeOptions() {
+      dtAddEmployee.innerHTML = DAILY_EMPLOYEES.map((e) =>
+        `<option value="${escapeHtml(e.name)}">${escapeHtml(`${e.emoji} ${e.name} ${e.role}`)}</option>`
+      ).join("");
+    }
+    function getDailyCards(tasks) {
+      if (dailyState.emp !== "전체") return DAILY_EMPLOYEES.filter((e) => e.name === dailyState.emp);
+      const known = new Set(DAILY_EMPLOYEES.map((e) => e.name));
+      const names = (tasks || []).map((t) => t.employee).filter((n) => n && !known.has(n));
+      const extras = Array.from(new Set(names))
+        .map((n) => ({ name: n, role: "팀원", emoji: "💬", bg: "#ECEEF4", fg: "#4B5563" }));
+      return DAILY_EMPLOYEES.concat(extras);
+    }
+    function dailyCardHeadHtml(emp, rightHtml) {
+      return `
+        <div class="dt-card-head">
+          <span class="dt-avatar" style="background:${emp.bg};color:${emp.fg}">${emp.emoji}</span>
+          <div class="dt-who"><div class="dt-name">${escapeHtml(emp.name)}<span class="dt-role">${escapeHtml(emp.role)}</span></div></div>
+          ${rightHtml || ""}
+        </div>`;
+    }
+    function dailyEvalHtml(emp) {
+      const name = emp.name;
+      const ev = dailyState.evals[name] || null;
+      const draft = getDailyDraft(name);
+      const scoreVal = draft.score !== undefined ? draft.score : (ev ? String(ev.score) : "");
+      const commentVal = draft.comment !== undefined ? draft.comment : (ev ? (ev.comment || "") : "");
+      const fbList = (dailyState.feedbacks[name] || []).slice().sort((a, b) => (a.createdMs || 0) - (b.createdMs || 0));
+      const author = draft.fbAuthor || "피클";
+      const kind = draft.fbKind || "고칠 점";
+      const fbText = draft.fbText !== undefined ? draft.fbText : "";
+      const badge = ev
+        ? `<span class="dt-eval-badge has">${ev.score} / 100점</span>`
+        : `<span class="dt-eval-badge">대기 중</span>`;
+      const waitMsg = ev ? "" : `<div class="dt-eval-wait">18:00 자기평가 대기 중 · 오늘 한 일을 0~100점으로 평가하고, 아쉬웠던 점을 남겨주세요.</div>`;
+      const meta = ev
+        ? `<div class="dt-eval-meta">마지막 저장 ${formatDailyClock(ev.updatedMs)}${ev.comment ? "" : " · 코멘트 없음"}</div>`
+        : `<div class="dt-eval-meta">아직 저장된 자기평가가 없어요.</div>`;
+      const feedbackItems = fbList.length ? fbList.map((f) => `
+        <div class="dt-fb-item">
+          <div class="dt-fb-head">
+            <span class="dt-fb-author">${escapeHtml(f.author)}</span>
+            <span class="dt-fb-kind ${dailyKindClass(f.kind)}">${escapeHtml(f.kind || "제안")}</span>
+            ${f.createdMs ? `<span class="dt-fb-time">${formatDailyClock(f.createdMs)}</span>` : ""}
+          </div>
+          <div class="dt-fb-text">${escapeHtml(f.text)}</div>
+        </div>`).join("") : `<div class="dt-fb-empty">아직 피드백 답글이 없어요. 첫 피드백을 남겨보세요.</div>`;
+      const kindChips = DAILY_FB_KINDS.map((k) =>
+        `<button type="button" class="dt-kind-chip${kind === k.label ? " active" : ""}" data-kind="${escapeHtml(k.label)}" aria-pressed="${kind === k.label ? "true" : "false"}">${escapeHtml(k.label)}</button>`
+      ).join("");
+      const authorOptions = DAILY_FB_AUTHORS.map((a) =>
+        `<option value="${escapeHtml(a)}"${a === author ? " selected" : ""}>${escapeHtml(a)}</option>`
+      ).join("");
+      return `
+        <div class="dt-eval">
+          <div class="dt-eval-head">
+            <span class="dt-eval-title">🕕 18:00 자기평가 &amp; 회고</span>
+            ${badge}
+          </div>
+          ${waitMsg}
+          <div class="dt-eval-row">
+            <label class="dt-score-wrap">점수 <input type="number" class="dt-score-input" min="0" max="100" step="1" inputmode="numeric" value="${escapeHtml(scoreVal)}" placeholder="0~100"> / 100점</label>
+            <button type="button" class="dt-save-btn" data-action="save-eval" data-emp="${escapeHtml(name)}">저장</button>
+          </div>
+          <textarea class="dt-eval-comment" rows="3" placeholder="오늘 아쉬웠던 점 / 잘못한 점을 몇 줄 적어주세요" aria-label="${escapeHtml(name)} 오늘 자기평가 코멘트">${escapeHtml(commentVal)}</textarea>
+          ${meta}
+          <div class="dt-fb">
+            <div class="dt-fb-title">💬 피드백 답글 <span class="dt-fb-count">${fbList.length}개</span></div>
+            <div class="dt-fb-list">${feedbackItems}</div>
+            <div class="dt-fb-form">
+              <div class="dt-fb-row1">
+                <select class="dt-fb-author-select" aria-label="피드백 작성자">${authorOptions}</select>
+                <div class="dt-fb-kinds" role="group" aria-label="피드백 종류">${kindChips}</div>
+              </div>
+              <div class="dt-fb-row2">
+                <input type="text" class="dt-fb-input" maxlength="240" placeholder="고치면 좋겠다 / 더 잘하면 좋겠다 한마디" value="${escapeHtml(fbText)}" aria-label="${escapeHtml(name)}에게 피드백">
+                <button type="button" class="dt-fb-btn" data-action="add-feedback" data-emp="${escapeHtml(name)}">답글 등록</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+    function renderDailyBoard() {
+      if (!dtBoard) return;
+      const tasks = sortDailyTasks(dailyState.tasks);
+      const cards = getDailyCards(tasks);
+      dtBoard.classList.toggle("single", dailyState.emp !== "전체");
+      if (dailyState.tab === "evals") {
+        dtBoard.innerHTML = cards.map((emp) => `
+          <article class="dt-card dt-eval-card" data-emp="${escapeHtml(emp.name)}">
+            ${dailyCardHeadHtml(emp, `<span class="dt-count">18:00 자기평가</span>`)}
+            ${dailyEvalHtml(emp)}
+          </article>`).join("");
+        return;
+      }
+      dtBoard.innerHTML = cards.map((emp) => {
+        const list = tasks.filter((t) => t.employee === emp.name);
+        const done = list.filter((t) => t.done).length;
+        const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+        const rows = list.length ? list.map((t) => `
+          <div class="dt-row${t.done ? " done" : ""}">
+            <span class="dt-time">${escapeHtml(t.time)}</span>
+            <span class="dt-task">${escapeHtml(t.task)}</span>
+            <button type="button" class="dt-check${t.done ? " done" : ""}" data-action="toggle" data-id="${escapeHtml(t.id)}" role="checkbox" aria-checked="${t.done ? "true" : "false"}" aria-label="${escapeHtml(t.task)} 완료 체크">${t.done ? "✓ DONE" : "TODO"}</button>
+            <button type="button" class="dt-del" data-action="delete" data-id="${escapeHtml(t.id)}" aria-label="할 일 삭제" title="삭제">✕</button>
+          </div>`).join("") : `<div class="dt-empty">이 날짜에 할 일이 없어요</div>`;
+        return `
+          <article class="dt-card" data-emp="${escapeHtml(emp.name)}">
+            ${dailyCardHeadHtml(emp, `<span class="dt-count${list.length && done === list.length ? " all-done" : ""}">${done}/${list.length} 완료</span>`)}
+            <div class="dt-progress"><div class="dt-progress-fill" style="width:${pct}%"></div></div>
+            <div class="dt-rows">${rows}</div>
+          </article>`;
+      }).join("");
+    }
+
+    async function loadDailyTasks(dateStr) {
+      dailyState.date = dateStr;
+      const seq = ++dailyState.loadSeq;
+      const seedTasks = buildDailySeedTasks(dateStr);
+      dailyState.tasks = seedTasks;
+      dailyState.evals = {};
+      dailyState.feedbacks = {};
+      dailyState.loading = true;
+      updateDailyDateUI();
+      setDailySync("loading");
+      renderDailyBoard();
+      if (dtRefreshBtn) dtRefreshBtn.disabled = true;
+
+      try {
+        const snap = await getDocs(query(DAILY_COL, where("date", "==", dateStr)));
+        if (seq !== dailyState.loadSeq) return;
+        let tasks = [];
+        const evals = {};
+        const feedbacks = {};
+        snap.docs.forEach((d) => {
+          const data = d.data() || {};
+          const type = data.type || "task";
+          if (type === "eval") {
+            const emp = normalizeDailyEmployee(data.employee || "");
+            const msA = toMillis(data.updatedAt);
+            const msB = toMillis(data.createdAt);
+            const ms = Number.isFinite(msA) ? msA : (Number.isFinite(msB) ? msB : 0);
+            const rec = {
+              id: d.id, date: String(data.date || dateStr), employee: emp,
+              score: Number(data.score) || 0, comment: String(data.comment || ""),
+              updatedMs: ms
+            };
+            if (emp && (!evals[emp] || rec.updatedMs >= evals[emp].updatedMs)) evals[emp] = rec;
+            return;
+          }
+          if (type === "feedback") {
+            const target = normalizeDailyEmployee(data.targetEmployee || data.employee || "");
+            const ms = toMillis(data.createdAt);
+            const rec = {
+              id: d.id, date: String(data.date || dateStr), targetEmployee: target,
+              author: String(data.author || "익명"), kind: String(data.kind || "제안"),
+              text: String(data.text || "").trim(), createdMs: Number.isFinite(ms) ? ms : 0
+            };
+            if (target && rec.text) {
+              if (!feedbacks[target]) feedbacks[target] = [];
+              feedbacks[target].push(rec);
+            }
+            return;
+          }
+          const emp = normalizeDailyEmployee(data.employee || "");
+          const ms = toMillis(data.createdAt);
+          const t = {
+            id: d.id, date: String(data.date || dateStr),
+            time: normalizeDailyTime(data.time), employee: emp,
+            task: String(data.task || "").trim(), done: !!data.done,
+            order: typeof data.order === "number" ? data.order : 9999,
+            createdMs: Number.isFinite(ms) ? ms : 0,
+            persisted: true, seed: !!data.seed
+          };
+          if (t.task) tasks.push(t);
+        });
+
+        const seedPrefix = dailySeedPrefix(dateStr);
+        const hasSeedDocs = tasks.some((t) => t.id.indexOf(seedPrefix) === 0);
+        const seed = DAILY_SEEDS[dateStr] || [];
+        let syncOk = true;
+        if (seed.length && !hasSeedDocs) {
+          const batch = writeBatch(db);
+          seedTasks.forEach((t) => {
+            batch.set(doc(DAILY_COL, t.id), {
+              type: "task", date: t.date, time: t.time, employee: t.employee, task: t.task, done: !!t.done,
+              order: t.order, seed: true, createdBy: "seed", createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+            });
+          });
+          try {
+            await batch.commit();
+            seedTasks.forEach((t) => { t.persisted = true; });
+          } catch (seedErr) {
+            console.warn("daily seed write failed:", seedErr);
+            syncOk = false;
+          }
+          const seedKeys = new Set(seedTasks.map((t) => `${t.employee}|${t.time}|${t.task}`));
+          tasks = seedTasks.concat(tasks.filter((t) => !seedKeys.has(`${t.employee}|${t.time}|${t.task}`)));
+        }
+        if (seq !== dailyState.loadSeq) return;
+        dailyState.tasks = tasks;
+        dailyState.evals = evals;
+        dailyState.feedbacks = feedbacks;
+        dailyState.loading = false;
+        setDailySync(syncOk ? "ok" : "local");
+        renderDailyBoard();
+      } catch (err) {
+        if (seq !== dailyState.loadSeq) return;
+        console.error("daily tasks load error:", err);
+        dailyState.loading = false;
+        dailyState.tasks = seedTasks;
+        dailyState.evals = {};
+        dailyState.feedbacks = {};
+        setDailySync("local");
+        renderDailyBoard();
+      } finally {
+        if (seq === dailyState.loadSeq && dtRefreshBtn) dtRefreshBtn.disabled = false;
+      }
+    }
+
+    async function toggleDailyTask(id) {
+      const t = dailyState.tasks.find((x) => x.id === id);
+      if (!t || t._busy) return;
+      t._busy = true;
+      const prev = t.done;
+      t.done = !prev;
+      renderDailyBoard();
+      try {
+        if (t.persisted) {
+          await updateDoc(doc(DAILY_COL, t.id), { done: t.done, updatedAt: serverTimestamp() });
+        } else {
+          await setDoc(doc(DAILY_COL, t.id), {
+            date: t.date, time: t.time, employee: t.employee, task: t.task, done: t.done,
+            order: t.order ?? 9999, seed: !!t.seed, createdBy: t.seed ? "seed" : "office-ui",
+            createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+          });
+          t.persisted = true;
+        }
+        setDailySync("ok");
+      } catch (err) {
+        t.done = prev;
+        renderDailyBoard();
+        showToast("저장 실패: " + (err && err.message ? err.message : err), 5000);
+      } finally {
+        t._busy = false;
+      }
+    }
+
+    async function deleteDailyTask(id) {
+      const t = dailyState.tasks.find((x) => x.id === id);
+      if (!t || t._busy) return;
+      if (!confirm(`"${t.task}" 할 일을 삭제할까요?`)) return;
+      if (!t.persisted) {
+        dailyState.tasks = dailyState.tasks.filter((x) => x.id !== id);
+        setDailySync("ok");
+        renderDailyBoard();
+        return;
+      }
+      t._busy = true;
+      try {
+        await deleteDoc(doc(DAILY_COL, t.id));
+        dailyState.tasks = dailyState.tasks.filter((x) => x.id !== id);
+        setDailySync("ok");
+        renderDailyBoard();
+        showToast("삭제했어요");
+      } catch (err) {
+        t._busy = false;
+        showToast("삭제 실패: " + (err && err.message ? err.message : err), 5000);
+      }
+    }
+
+    async function saveDailyEval(emp, card, btn) {
+      if (!emp || !card) return;
+      const scoreInput = card.querySelector(".dt-score-input");
+      const commentInput = card.querySelector(".dt-eval-comment");
+      const rawScore = String(scoreInput ? scoreInput.value : "").trim();
+      const score = Number(rawScore);
+      if (rawScore === "" || !Number.isFinite(score) || !Number.isInteger(score) || score < 0 || score > 100) {
+        showToast("0~100 사이 정수 점수를 입력해 주세요.");
+        if (scoreInput) scoreInput.focus();
+        return;
+      }
+      const comment = String(commentInput ? commentInput.value : "").trim();
+      const date = dailyState.date;
+      btn.disabled = true;
+      try {
+        const existing = dailyState.evals[emp];
+        const ref = doc(DAILY_COL, dailyEvalDocId(date, emp));
+        const payload = { type: "eval", date, employee: emp, score, comment, updatedAt: serverTimestamp() };
+        if (!existing) payload.createdAt = serverTimestamp();
+        await setDoc(ref, payload, { merge: true });
+        dailyState.evals[emp] = { id: ref.id, date, employee: emp, score, comment, updatedMs: Date.now() };
+        const d = getDailyDraft(emp);
+        delete d.score;
+        delete d.comment;
+        setDailySync("ok");
+        renderDailyBoard();
+        showToast(`${emp} 자기평가 저장됨 · ${score}/100`);
+      } catch (err) {
+        if (btn.isConnected) btn.disabled = false;
+        showToast("자기평가 저장 실패: " + (err && err.message ? err.message : err), 5000);
+      }
+    }
+
+    async function addDailyFeedback(emp, card, btn) {
+      if (!emp || !card) return;
+      const d = getDailyDraft(emp);
+      const authorSel = card.querySelector(".dt-fb-author-select");
+      const input = card.querySelector(".dt-fb-input");
+      const activeKind = card.querySelector(".dt-kind-chip.active");
+      const author = authorSel ? authorSel.value : "피클";
+      const kind = d.fbKind || (activeKind ? activeKind.dataset.kind : "고칠 점");
+      const text = String(input ? input.value : "").trim();
+      if (!text) {
+        showToast("피드백 내용을 한 줄 적어 주세요.");
+        if (input) input.focus();
+        return;
+      }
+      const date = dailyState.date;
+      btn.disabled = true;
+      try {
+        const ref = await addDoc(DAILY_COL, {
+          type: "feedback", date, targetEmployee: emp, author, kind, text, createdAt: serverTimestamp()
+        });
+        if (!dailyState.feedbacks[emp]) dailyState.feedbacks[emp] = [];
+        dailyState.feedbacks[emp].push({
+          id: ref.id, date, targetEmployee: emp, author, kind, text, createdMs: Date.now()
+        });
+        d.fbText = "";
+        d.fbAuthor = author;
+        d.fbKind = kind;
+        renderDailyBoard();
+        showToast(`${emp}에게 ${kind} 피드백 등록됨`);
+      } catch (err) {
+        if (btn.isConnected) btn.disabled = false;
+        showToast("피드백 등록 실패: " + (err && err.message ? err.message : err), 5000);
+      }
+    }
+
+    dtBoard.addEventListener("input", (e) => {
+      const card = e.target.closest(".dt-card");
+      if (!card) return;
+      const d = getDailyDraft(card.dataset.emp);
+      if (e.target.classList.contains("dt-score-input")) d.score = e.target.value;
+      else if (e.target.classList.contains("dt-eval-comment")) d.comment = e.target.value;
+      else if (e.target.classList.contains("dt-fb-input")) d.fbText = e.target.value;
+    });
+    dtBoard.addEventListener("change", (e) => {
+      if (!e.target.classList.contains("dt-fb-author-select")) return;
+      const card = e.target.closest(".dt-card");
+      if (card) getDailyDraft(card.dataset.emp).fbAuthor = e.target.value;
+    });
+    dtBoard.addEventListener("click", async (e) => {
+      const card = e.target.closest(".dt-card");
+      const kindBtn = e.target.closest(".dt-kind-chip");
+      if (kindBtn && card) {
+        const kind = kindBtn.dataset.kind;
+        getDailyDraft(card.dataset.emp).fbKind = kind;
+        card.querySelectorAll(".dt-kind-chip").forEach((b) => {
+          const on = b === kindBtn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        return;
+      }
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.action === "toggle") await toggleDailyTask(id);
+      else if (btn.dataset.action === "delete") await deleteDailyTask(id);
+      else if (btn.dataset.action === "save-eval" && card) await saveDailyEval(card.dataset.emp, card, btn);
+      else if (btn.dataset.action === "add-feedback" && card) await addDailyFeedback(card.dataset.emp, card, btn);
+    });
+
+    dtAddForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const employee = normalizeDailyEmployee(dtAddEmployee.value);
+      const time = normalizeDailyTime(dtAddTime.value || (() => {
+        const now = new Date();
+        return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      })());
+      const task = dtAddText.value.trim();
+      if (!employee) { showToast("직원을 선택해 주세요."); return; }
+      if (!time) { showToast("시간을 입력해 주세요."); dtAddTime.focus(); return; }
+      if (!task) { showToast("할 일 내용을 입력해 주세요."); dtAddText.focus(); return; }
+      const date = dailyState.date;
+      dtAddBtn.disabled = true;
+      try {
+        const ref = await addDoc(DAILY_COL, {
+          type: "task", date, time, employee, task, done: false, order: 9999, createdBy: "office-ui",
+          createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+        dailyState.tasks.push({
+          id: ref.id, date, time, employee, task, done: false, order: 9999,
+          createdMs: Date.now(), persisted: true, seed: false
+        });
+        dtAddText.value = "";
+        if (dailyState.emp !== "전체" && dailyState.emp !== employee) dailyState.emp = employee;
+        renderDailyEmpChips();
+        setDailySync("ok");
+        renderDailyBoard();
+        showToast(`${employee} · ${time} 할 일 추가됨`);
+      } catch (err) {
+        showToast("추가 실패: " + (err && err.message ? err.message : err), 5000);
+      } finally {
+        dtAddBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("dtPrevBtn").addEventListener("click", () => loadDailyTasks(dailyAddDays(dailyState.date, -1)));
+    document.getElementById("dtNextBtn").addEventListener("click", () => loadDailyTasks(dailyAddDays(dailyState.date, 1)));
+    dtTodayBtn.addEventListener("click", () => loadDailyTasks(dailyDateStr(new Date())));
+    dtDateInput.addEventListener("change", () => { if (dtDateInput.value) loadDailyTasks(dtDateInput.value); });
+    dtRefreshBtn.addEventListener("click", () => loadDailyTasks(dailyState.date));
+    document.querySelectorAll(".dt-tab").forEach((tab) => {
+      tab.addEventListener("click", () => setDailyTab(tab.dataset.tab));
+    });
+
+    (function initDailyBoard() {
+      buildDailyEmployeeOptions();
+      buildDailyDayChips();
+      buildDailyEmpChips();
+      renderDailyTabs();
+      const now = new Date();
+      dtAddTime.value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      updateDailyDateUI();
+      loadDailyTasks(dailyState.date);
+    })();
 
     // Chat Modal Logic
     const chatModalOverlay = document.getElementById("chatModalOverlay");
