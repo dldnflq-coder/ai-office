@@ -544,6 +544,159 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <style id="office-v3-ui">
+    /* ===== v3 프로페셔널 운영 콘솔 UI (2026-12-30) ===== */
+    :root {
+      --ink-900: #0F172A;
+      --ink-700: #334155;
+      --indigo-600: #4F46E5;
+      --indigo-50: #EEF2FF;
+      --ring: 0 0 0 3px rgba(79,70,229,.14);
+      --shadow-card: 0 1px 2px rgba(15,23,42,.05), 0 10px 26px -18px rgba(15,23,42,.22);
+    }
+    .container { gap: 12px; }
+    .summary-card, .channel-card, .team-card, .dash-cta, .daily-panel { box-shadow: var(--shadow-card); }
+
+    /* ---------- 통합 내비게이션 ---------- */
+    .office-nav {
+      width: 100%; max-width: 900px; margin: 0 auto; padding: 0 14px 2px;
+      display: flex; align-items: center; gap: 6px; overflow-x: auto;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .office-nav::-webkit-scrollbar { display: none; }
+    .onav-btn {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text-sub);
+      border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 800;
+      letter-spacing: -0.01em; cursor: pointer; text-decoration: none; white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(15,23,42,.04);
+      transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+    }
+    .onav-btn:active { transform: scale(.97); }
+    .onav-btn.active { background: var(--accent); border-color: transparent; color: #fff; box-shadow: 0 6px 14px -8px rgba(91,91,214,.8); }
+    .onav-ic { font-size: 13px; line-height: 1; }
+
+    /* ---------- 상단 미니 KPI 스트립 ---------- */
+    .kpi-strip {
+      display: block; text-decoration: none; color: inherit;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+      border: 1px solid var(--line); border-radius: 16px;
+      padding: 8px 10px; box-shadow: var(--shadow-card);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .kpi-strip:active { transform: scale(.995); }
+    .kpi-scroll {
+      display: flex; align-items: stretch; gap: 6px; overflow-x: auto;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+    }
+    .kpi-scroll::-webkit-scrollbar { display: none; }
+    .kpi-chip {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--ink-700);
+      white-space: nowrap; scroll-snap-align: start;
+    }
+    .kpi-chip b { font-weight: 800; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+    .kpi-chip .kpi-sub { color: var(--text-faint); font-weight: 600; font-size: 10.5px; }
+    .kpi-chip .kpi-ic { font-size: 12px; }
+    .kpi-chip.kpi-chip-more { background: var(--accent-soft); border-color: #D9DCFF; color: #3730A3; }
+
+    /* ---------- 회의실 필터바 ---------- */
+    .room-filterbar {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px 12px 9px; background: var(--surface);
+      border-bottom: 1px solid var(--line); flex-shrink: 0;
+    }
+    .room-search-row {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 11px; padding: 0 9px;
+    }
+    .room-search-row:focus-within { border-color: var(--accent); box-shadow: var(--ring); background: #fff; }
+    .room-search-ic { font-size: 12px; opacity: .7; }
+    .room-search-input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      font-size: 13px; color: var(--text); padding: 8px 0; letter-spacing: -0.01em;
+    }
+    .room-search-clear { border: none; background: transparent; color: var(--text-faint); font-size: 12px; cursor: pointer; padding: 4px; }
+    .room-filter-chips, .room-member-chips {
+      display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      padding-bottom: 1px;
+    }
+    .room-filter-chips::-webkit-scrollbar, .room-member-chips::-webkit-scrollbar { display: none; }
+    .rf-chip {
+      flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface);
+      color: var(--text-sub); border-radius: 999px; padding: 4px 9px;
+      font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      transition: background .12s ease, border-color .12s ease, color .12s ease;
+    }
+    .rf-chip:active { transform: scale(.96); }
+    .rf-chip.active { background: var(--ink-900); border-color: var(--ink-900); color: #fff; }
+    .rf-chip[data-filter="bookmark"].active { background: #B45309; border-color: #B45309; color: #fff; }
+    .room-member-chips .rf-chip { padding: 3px 8px; font-size: 10.5px; font-weight: 700; background: var(--surface-2); }
+    .room-member-chips .rf-chip.active { background: var(--accent-soft); border-color: var(--accent); color: #3730A3; }
+    .room-result-note {
+      padding: 5px 14px; background: #FFFBEB; border-bottom: 1px solid #FDE68A;
+      color: #92400E; font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+
+    /* ---------- 메시지 카드 정리 ---------- */
+    .chat-modal { position: relative; }
+    .modal-messages { padding: 14px 12px 18px; gap: 10px; }
+    .modal-msg {
+      max-width: 92%; overflow-wrap: anywhere; word-break: break-word;
+      border-radius: 15px; padding: 9px 12px 10px;
+      box-shadow: 0 1px 2px rgba(15,23,42,.04);
+    }
+    .modal-msg .msg-head { gap: 5px; margin-bottom: 4px; flex-wrap: wrap; row-gap: 3px; }
+    .msg-body { overflow-wrap: anywhere; word-break: break-word; }
+    .msg-body mark { background: #FDE68A; color: inherit; border-radius: 3px; padding: 0 1px; }
+    .msg-time { font-size: 10px; color: var(--text-faint); font-weight: 600; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .msg-badge {
+      font-size: 9.5px; font-weight: 800; border-radius: 999px; padding: 1px 6px; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .msg-badge.host { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+    .msg-badge.critical { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .msg-actions { display: inline-flex; gap: 2px; align-items: center; }
+    .msg-act {
+      border: none; background: transparent; color: var(--text-faint);
+      font-size: 12px; line-height: 1; cursor: pointer; padding: 3px 4px; border-radius: 7px;
+      transition: background .12s ease, color .12s ease;
+    }
+    .msg-act:hover, .msg-act:active { background: rgba(15,23,42,.06); color: var(--ink-900); }
+    .msg-act.bookmarked { color: #B45309; }
+    .modal-msg.critical { border-left-width: 4px; border-left-color: #F59E0B; background: #FFFDF5; }
+    .modal-msg.from-host { border-left-color: #EA580C; border-left-width: 4px; }
+    .modal-msg.from-host .msg-sender { color: #C2410C; }
+
+    /* ---------- ↓ 최신 플로팅 버튼 ---------- */
+    .jump-latest {
+      position: absolute; left: 50%; bottom: calc(136px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 6px); z-index: 6;
+      border: 1px solid #D9DCFF; background: #FFFFFF; color: #3730A3;
+      border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 10px 24px -12px rgba(15,23,42,.45); cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+    }
+    .jump-latest.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+    .jump-latest:active { transform: translate(-50%, 0) scale(.96); }
+
+    /* ---------- 모바일 다듬기 ---------- */
+    @media (max-width: 719px) {
+      .modal-msg { max-width: 94%; font-size: 13.5px; }
+      .msg-body { font-size: 13.5px; line-height: 1.56; }
+      .room-filterbar { padding: 7px 10px 8px; gap: 5px; }
+      .jump-latest { bottom: calc(128px + env(safe-area-inset-bottom)); }
+      .kpi-strip { padding: 7px 8px; }
+      .office-nav { padding: 0 12px 2px; }
+    }
+    @media (max-width: 380px) {
+      .onav-btn { padding: 6px 10px; font-size: 11.5px; }
+    }
+    /* 기존 회의실 입력창·하단 안전영역 보강 */
+    .modal-composer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  </style>
 </head>
 <body>
 
@@ -564,7 +717,20 @@
     </div>
   </header>
 
+  <!-- 통합 내비게이션: 회의실 / 오늘 할 일 / 자기평가 / 대시보드 -->
+  <nav class="office-nav" aria-label="오피스 주요 화면 이동">
+    <button type="button" class="onav-btn" data-nav="room" onclick="openChatModal()"><span class="onav-ic" aria-hidden="true">💬</span>회의실</button>
+    <button type="button" class="onav-btn" data-nav="tasks" onclick="officeNavGo('tasks')"><span class="onav-ic" aria-hidden="true">📋</span>오늘 할 일</button>
+    <button type="button" class="onav-btn" data-nav="evals" onclick="officeNavGo('evals')"><span class="onav-ic" aria-hidden="true">📝</span>자기평가</button>
+    <a class="onav-btn" href="dashboard.html"><span class="onav-ic" aria-hidden="true">📊</span>대시보드</a>
+  </nav>
+
   <div class="container">
+    <!-- Mini KPI strip (dashboard.json 정적 로드 · Firestore 읽기 0건) -->
+    <a class="kpi-strip" id="kpiStrip" href="dashboard.html" aria-label="오늘 핵심 지표 — 통합 대시보드로 이동">
+      <div class="kpi-scroll" id="kpiScroll"><span class="kpi-chip">📊 오늘 핵심 지표 불러오는 중…</span></div>
+    </a>
+
     <!-- Unified dashboard CTA -->
     <a class="dash-cta" href="dashboard.html">
       <span class="dc-left">
@@ -587,17 +753,17 @@
       <div class="summary-card amber">
         <div class="summary-label">핵심 병목 1줄</div>
         <div class="summary-value">조회 → 클릭</div>
-        <div class="summary-sub">스레드 30일 조회 6,207 · 프로필 링크 클릭 1 (12/22 21:45)</div>
+        <div class="summary-sub">스레드 30일 조회 17,374 · 조회한 사람 14,683 · 반응 973 (12/30 08:40)</div>
       </div>
       <div class="summary-card indigo">
         <div class="summary-label">오늘 바꾼 것</div>
-        <div class="summary-value">오피스·회의실 리디자인</div>
-        <div class="summary-sub">링크페이지 최신화 · 로블록스 쇼츠 21호 공개(04:25)</div>
+        <div class="summary-value">새 회의실 v3 · 오피스 개편</div>
+        <div class="summary-sub">읽기 한도 최적화 · 대시보드 12/30 최신화 · 쇼츠 34호 2K 돌파</div>
       </div>
     </div>
 
     <!-- Daily task board: 직원별 · 날짜별 · 시간별 할 일 -->
-    <section aria-label="직원별 시간별 할 일">
+    <section aria-label="직원별 시간별 할 일" id="dailyBoardSection">
       <div class="section-head">
         <span class="section-title">직원별 시간별 할 일</span>
         <span class="section-note"><span id="dtSyncNote">불러오는 중…</span><button type="button" class="dt-sync-btn" id="dtRefreshBtn" title="Firestore에서 다시 불러오기">↻ 새로고침</button></span>
@@ -646,7 +812,7 @@
     <section aria-label="수익화 5채널">
       <div class="section-head">
         <span class="section-title">수익화 5채널</span>
-        <span class="section-note">2026.12.23 기준</span>
+        <span class="section-note">2026.12.30 기준</span>
       </div>
       <div class="channels-grid">
         <a class="channel-card" href="https://www.threads.com/@tyyyyydhdh" target="_blank" rel="noopener">
@@ -659,25 +825,25 @@
           <span class="channel-top"><span class="channel-ic" aria-hidden="true">📝</span><span class="channel-status">가동</span></span>
           <span class="channel-name">티스토리 · zzin-items</span>
           <span class="channel-handle">찐템연구소</span>
-          <span class="channel-note">1~14호 공개 · 비교표 글</span>
+          <span class="channel-note">1~19호 공개 · 비교표 글</span>
         </a>
         <a class="channel-card" href="https://www.youtube.com/@RobloxVaultOfficial/shorts" target="_blank" rel="noopener">
           <span class="channel-top"><span class="channel-ic" aria-hidden="true">▶️</span><span class="channel-status">가동</span></span>
           <span class="channel-name">로블록스 유튜브</span>
           <span class="channel-handle">The Roblox Vault</span>
-          <span class="channel-note">쇼츠 19 + 롱폼 1 · 순이 전담</span>
+          <span class="channel-note">쇼츠 36호까지 · 구독 89명</span>
         </a>
         <a class="channel-card" href="https://designhub.miricanvas.com" target="_blank" rel="noopener">
           <span class="channel-top"><span class="channel-ic" aria-hidden="true">🎨</span><span class="channel-status wait">심사 대기</span></span>
           <span class="channel-name">디자인허브 · zzinitems</span>
           <span class="channel-handle">미리캔버스 디자인허브</span>
-          <span class="channel-note">1차 14종 승인 · 2차 20종 심사</span>
+          <span class="channel-note">승인 32종 · 심사 대기 20/20</span>
         </a>
         <a class="channel-card" href="https://zzinitems.gumroad.com/l/jungsannote-1-monthly-closing" target="_blank" rel="noopener">
           <span class="channel-top"><span class="channel-ic" aria-hidden="true">🛍️</span><span class="channel-status">판매 중</span></span>
           <span class="channel-name">디지털 스토어</span>
           <span class="channel-handle">정산노트 스튜디오</span>
-          <span class="channel-note">검로드 1호 공개 · 크몽 심사 대기</span>
+          <span class="channel-note">검로드 4종(번들 ₩32,000) · 크몽 2건 심사 대기</span>
         </a>
       </div>
       <p class="channel-footnote">잠결 수면 유튜브는 중단 상태로 콘텐츠만 보존 중입니다.</p>
@@ -799,7 +965,7 @@
         <div class="modal-title">
           <span aria-hidden="true">💬</span>
           <span>실시간 회의실</span>
-          <span class="room-tag">#office-main</span>
+          <span class="room-tag">#office-main · v3</span>
         </div>
         <div class="modal-tools">
           <button class="modal-tool-btn gemini" id="askGeminiBtn" type="button" onclick="callGeminiInMeeting()" title="제미나이 과장 부르기">제미나이</button>
@@ -820,9 +986,28 @@
         <button type="button" onclick="hideSummonFallback()">닫기</button>
       </div>
       <div class="member-chipbar" id="senderChipBar" role="group" aria-label="보내는 사람 선택"></div>
+      <!-- 필터·검색·직원별 필터: 현재 불러온 최신 30건 메모리 배열만 사용 (Firestore 추가 읽기 0건) -->
+      <div class="room-filterbar" id="roomFilterBar">
+        <div class="room-search-row">
+          <span class="room-search-ic" aria-hidden="true">🔎</span>
+          <input id="roomSearchInput" class="room-search-input" type="search" placeholder="메시지·링크 빠른 검색 (불러온 글에서만)" aria-label="회의실 메시지 검색" autocomplete="off" />
+          <button type="button" id="roomSearchClear" class="room-search-clear" aria-label="검색 지우기" hidden>✕</button>
+        </div>
+        <div class="room-filter-chips" id="roomFilterChips" role="group" aria-label="메시지 필터">
+          <button type="button" class="rf-chip active" data-filter="all">전체</button>
+          <button type="button" class="rf-chip" data-filter="host">👑 대표 지시</button>
+          <button type="button" class="rf-chip" data-filter="decision">✅ 결정·승인</button>
+          <button type="button" class="rf-chip" data-filter="link">🔗 링크 요청</button>
+          <button type="button" class="rf-chip" data-filter="report">📈 실적·보고</button>
+          <button type="button" class="rf-chip" data-filter="bookmark">☆ 북마크</button>
+        </div>
+        <div class="room-member-chips" id="roomMemberChips" role="group" aria-label="발신자 필터"></div>
+      </div>
+      <div class="room-result-note" id="roomResultNote" hidden></div>
       <div class="modal-messages" id="modalMessages">
         <div style="margin:auto; font-size:12px; color:#9aa3b8;">대화 불러오는 중...</div>
       </div>
+      <button type="button" class="jump-latest" id="jumpLatestBtn" aria-label="최신 메시지로 이동">↓ 최신</button>
       <div class="modal-callbar">
         <span class="callbar-hint">전원에게 한 번에 호출</span>
         <button class="modal-call-btn" id="summonAllBtn" type="button" onclick="summonAll()">@전체 호출</button>
@@ -854,13 +1039,14 @@
       getDocs, where, doc, setDoc, updateDoc, deleteDoc, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+    // 2026-12-30: v2 무료 읽기 한도(429) 초과 → 새 무료 프로젝트 pickle-ai-office-v3(Spark·asia-northeast3)로 교체
     const firebaseConfig = {
-      apiKey: "AIzaSyAV4ENBtHG-uBwcdQNFQr2YTOGg8Z0P2sA",
-      authDomain: "pickle-ai-office-v2.firebaseapp.com",
-      projectId: "pickle-ai-office-v2",
-      storageBucket: "pickle-ai-office-v2.firebasestorage.app",
-      messagingSenderId: "188596924868",
-      appId: "1:188596924868:web:caa63f350f39675ddcf491"
+      apiKey: "AIzaSyDdumlRQ5kNF6TcFe_Y9Qd4cL5M56xw84Q",
+      authDomain: "pickle-ai-office-v3.firebaseapp.com",
+      projectId: "pickle-ai-office-v3",
+      storageBucket: "pickle-ai-office-v3.firebasestorage.app",
+      messagingSenderId: "688065173822",
+      appId: "1:688065173822:web:80fd646ac6dbd24967346f"
     };
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -942,10 +1128,10 @@
           </svg>
         `,
         doneList: [
-          { actor: "피클", name: "신입사원 막내 자리 추가 · 회의실 배지 세팅", time: "12/23" },
-          { actor: "피클", name: "통합 대시보드 12/23 06:20 기준 최신화 (로블록스 20편·구독 77명)", time: "06:26" },
-          { actor: "피클", name: "오피스 화면·회의실 깔끔한 라이트 테마로 개편 배포", time: "12/23" },
-          { actor: "우립 대표", name: "최신 이슈 즉시 게시 · 고가 전자기기 [긴급속보] 일 1건 지시", time: "12/22" },
+          { actor: "피클", name: "새 회의실 DB v3(pickle-ai-office-v3) 구축·교체 · 읽기 한도 최적화 배포", time: "12/30" },
+          { actor: "피클", name: "통합 대시보드 12/30 10:40 기준 최신화 (유튜브 구독 89명·스레드 30일 17,374회)", time: "10:40" },
+          { actor: "피클", name: "회의실 프로 개편 — 통합 내비·KPI 스트립·필터·검색·북마크·↓최신", time: "12/30" },
+          { actor: "우립 대표", name: "새 회의실 v3 교체 · 업데이트 · 오피스 프로페셔널 개편 지시", time: "12/30" },
           { actor: "피클", name: "쪼꼬미 부사수 합류 · 순이 주임 승진 발령 · 오피스 자리 세팅", time: "12/21" }
         ],
         liveList: [
@@ -993,15 +1179,15 @@
           </svg>
         `,
         doneList: [
-          { actor: "순이", name: "쇼츠 21호 공개 (가면 단서형 오리지널 3D 스토리)", time: "12/23 04:25" },
-          { actor: "찰떡이", name: "경쟁 분석 · 2027 다이어리 3종 리서치", time: "12/22" },
-          { actor: "쪼꼬미", name: "경품 발굴 7건 · 디지털 스토어 2호 체크리스트 대조", time: "12/22" },
-          { actor: "쪼꼬미", name: "부사수 합류 · 디지털 스토어 시장 조사", time: "12/21" }
+          { actor: "순이", name: "쇼츠 34호 2,000회 돌파 · 33호 2,076회 · 구독 89명 (06:33 실측)", time: "12/30 06:33" },
+          { actor: "피클", name: "스레드 72번 이마트24 QWER 포토카드 정보글 발행 (2지선다 복귀)", time: "12/30 08:32" },
+          { actor: "찰떡이", name: "고가 전자기기 [긴급속보] 1·2순위 가격 검증", time: "12/30" },
+          { actor: "쪼꼬미", name: "경품 발굴 · 디지털 스토어 3호 소스 조사", time: "12/30" }
         ],
         liveList: [
-          { actor: "순이", name: "쇼츠 22호 소재 확인 · 유튜브 제작", time: "진행 중", progress: "40%" },
-          { actor: "찰떡이", name: "유튜브 아이디어·경쟁 분석 리서치", time: "진행 중", progress: "30%" },
-          { actor: "쪼꼬미", name: "디지털 스토어 2호 준비 · 조사·검증", time: "진행 중", progress: "25%" }
+          { actor: "순이", name: "쇼츠 35·36호 24h 비교 · 34호 고정댓글 ENDED 갱신(14:33)", time: "진행 중", progress: "45%" },
+          { actor: "찰떡이", name: "삼성 KU55MH70AFXKR·나르왈 Flow 파트너스 링크 발급 대기", time: "진행 중", progress: "35%" },
+          { actor: "쪼꼬미", name: "경품 발굴(09·21시) · 스토어 3호 소스 조사", time: "진행 중", progress: "25%" }
         ]
       },
 
@@ -1030,8 +1216,8 @@
           </svg>
         `,
         doneList: [
-          { actor: "제미나이", name: "다이슨 펜슬백 [긴급속보] 첫 발행 (509,700원)", time: "12/22 17:10" },
-          { actor: "챗지피티", name: "진한 팥물·듀라셀 AA 단가 비교", time: "12/22" },
+          { actor: "찰떡이", name: "삼성 KU55MH70AFXKR(619,430원)·나르왈 Flow 링크 발급 요청 접수", time: "12/30 09:00" },
+          { actor: "제미나이", name: "나르왈 Flow 긴급속보 첫 댓글 연결 팁 · QWER 2지선다 훅 2안", time: "12/30 08:00" },
           { actor: "소싱봇", name: "쿠팡 실시간 핫딜·고가 전자기기 후보 스캔", time: "2시간 간격" }
         ],
         liveList: [
@@ -1063,9 +1249,9 @@
           </svg>
         `,
         doneList: [
-          { actor: "제미나이", name: "티스토리 14호 가습기 비교 훅·카피 지원", time: "12/21" },
-          { actor: "제미나이", name: "스레드 [긴급속보] 다이슨 카피 지원", time: "12/22" },
-          { actor: "막내", name: "스레드 보탬 답글·캐러셀 초안 · 경품 발굴 보조", time: "12/23" }
+          { actor: "제미나이", name: "티스토리 20호 딸기머랭롤 초안 최종 대조 · 아침 회의 검토", time: "12/30" },
+          { actor: "제미나이", name: "스레드 72번 QWER 2지선다 훅 2안", time: "12/30 08:00" },
+          { actor: "막내", name: "스레드 보탬 답글·캐러셀 초안 · 경품 발굴 보조", time: "12/30" }
         ],
         liveList: [
           { actor: "제미나이", name: "스레드·티스토리 훅 카피 · 디자인허브 에셋", time: "진행 중", progress: "50%" },
@@ -1547,7 +1733,8 @@
       if (dtRefreshBtn) dtRefreshBtn.disabled = true;
 
       try {
-        const snap = await getDocs(query(DAILY_COL, where("date", "==", dateStr)));
+        // 날짜 필터 + limit: 하루치 문서만 읽고 전수 스캔을 막는다(읽기 한도 절약).
+        const snap = await getDocs(query(DAILY_COL, where("date", "==", dateStr), limit(200)));
         if (seq !== dailyState.loadSeq) return;
         let tasks = [];
         const evals = {};
@@ -1898,6 +2085,7 @@
 
     window.openChatModal = function() {
       chatModalOverlay.classList.add("open");
+      setOfficeNavActive("room");
       startMsgListener();
       scrollMessagesToBottom();
       requestAnimationFrame(scrollMessagesToBottom);
@@ -1906,6 +2094,7 @@
     window.closeChatModal = function(e) {
       if (e && e.target !== chatModalOverlay && !e.target.classList.contains("modal-close-btn")) return;
       chatModalOverlay.classList.remove("open");
+      setOfficeNavActive("");
       stopMsgListener();
     };
 
@@ -1916,10 +2105,15 @@
 
     // Firebase real-time listener for #office-main
     const msgsCol = collection(db, "rooms", "office-main", "messages");
-    // 최신 40건만 읽는다(무료 읽기 한도 절약). 최신순으로 받아 화면에서는 시간순으로 뒤집는다.
-    const q = query(msgsCol, orderBy("createdAt", "desc"), limit(40));
+    // 읽기 한도 절약(429 재발 방지): 최신 30건만 구독한다. 최신순으로 받아 화면에서는 시간순으로 뒤집는다.
+    // 필터·검색·북마크·복사·↓최신은 모두 이 30건 메모리 배열에서 처리하므로 Firestore 추가 읽기 0건.
+    const ROOM_MESSAGE_LIMIT = 30;
+    const q = query(msgsCol, orderBy("createdAt", "desc"), limit(ROOM_MESSAGE_LIMIT));
     let latestMessages = [];
     let msgUnsub = null;
+    let allMessages = [];          // 최신 30건 원본(필터·검색·북마크용 · Firestore 추가 읽기 0건)
+    let roomFilter = { type: "all", member: "", query: "" };
+    let bookmarkMap = {};
 
     // Firestore Timestamp · Date · number · 문자열(ISO 등) 모두 밀리초 숫자로 바꿔 정렬에 쓴다.
     function toMillis(value) {
@@ -1946,13 +2140,162 @@
       return { cls: "from-other", emoji: "💬", bg: "#ECEEF4", fg: "#4B5563" };
     }
 
-    function renderMessages(snap) {
-      latestMessages = [];
-      if (snap.empty) {
+    // ===== 회의실 메시지 렌더: 클라이언트 필터·검색·북마크 (Firestore 추가 읽기 0건) =====
+    const ROOM_FILTER_TYPES = ["all", "host", "decision", "link", "report", "bookmark"];
+    const BOOKMARK_STORAGE_KEY = "woorip_office_bookmarks_v3";
+    bookmarkMap = loadBookmarkMap();
+
+    function loadBookmarkMap() {
+      try {
+        const raw = localStorage.getItem(BOOKMARK_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) { return {}; }
+    }
+    function saveBookmarkMap() {
+      try { localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(bookmarkMap)); } catch (e) {}
+    }
+
+    // 텍스트 키워드·role 기반 자동 분류(메모리 처리)
+    function classifyMessage(m) {
+      const text = String(m.text || "");
+      const sender = String(m.sender || "");
+      const isHost = m.role === "host" || sender === "우립" || sender.indexOf("우립") !== -1;
+      const isDecision = /\[(확정|승인)\]|확정합니다|승인합니다|승인 완료|결정 사항|확정!|확정입니다/.test(text);
+      const isLinkReq = /(링크\s*(요청|발급|재발급|주시면|부탁|달아|따)|파트너스\s*링크|상품명.{0,24}요청)/.test(text);
+      const isReport = /(실측|보고|완료|발행|달성|돌파|집계|동기화|반영)/.test(text);
+      return { isHost, isDecision, isLinkReq, isReport };
+    }
+
+    function msgMatchesFilter(msg) {
+      const c = msg.ctx;
+      const f = roomFilter;
+      if (f.member && msg.sender !== f.member && msg.sender.indexOf(f.member) === -1) return false;
+      if (f.type === "host" && !c.isHost) return false;
+      if (f.type === "decision" && !c.isDecision) return false;
+      if (f.type === "link" && !c.isLinkReq) return false;
+      if (f.type === "report" && !c.isReport) return false;
+      if (f.type === "bookmark" && !bookmarkMap[msg.id]) return false;
+      if (f.query) {
+        const q1 = f.query.toLowerCase();
+        if ((msg.sender + " " + msg.text).toLowerCase().indexOf(q1) === -1) return false;
+      }
+      return true;
+    }
+
+    function formatMsgTime(ms) {
+      if (!Number.isFinite(ms) || ms <= 0) return "";
+      const d = new Date(ms);
+      const now = new Date();
+      const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      if (sameDay) return `${hh}:${mm}`;
+      return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${hh}:${mm}`;
+    }
+
+    function escapeRegExp(str) { return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+    function highlightEscaped(escapedText, query) {
+      if (!query) return escapedText;
+      try {
+        const re = new RegExp(escapeRegExp(query), "gi");
+        return escapedText.replace(re, (hit) => `<mark>${hit}</mark>`);
+      } catch (e) { return escapedText; }
+    }
+
+    function buildMessageElement(msg) {
+      const senderName = msg.sender || "익명";
+      const isMine = senderName === "우립" || msg.role === "host";
+      // 막내(신입사원): sender에 '막내' 또는 '신입'이 들어오면 전용 말풍선·배지(틸 톤)
+      const isMaknae = senderName.indexOf("막내") !== -1 || senderName.indexOf("신입") !== -1;
+      // 순이(주임): sender에 '순이'가 들어오거나 role이 intern·staff면 전용 말풍선·배지
+      const isSooni = !isMaknae && (senderName.indexOf("순이") !== -1 || msg.role === "intern" || msg.role === "staff");
+      // 쪼꼬미(부사수): sender에 '쪼꼬미'가 들어오면 전용 말풍선·배지
+      const isChocomi = senderName.indexOf("쪼꼬미") !== -1;
+      const roleLabel = isMine ? "대표" : isMaknae ? "신입사원" : isSooni ? "주임" : isChocomi ? "부사수" : senderName.indexOf("찰떡이") !== -1 ? "전략실장" : senderName.indexOf("제미나이") !== -1 ? "과장" : senderName.indexOf("피클") !== -1 ? "부대표" : "AI 에이전트";
+      const skin = resolveSenderSkin(senderName, msg.role, { isMine, isSooni, isChocomi, isMaknae });
+      const div = document.createElement("div");
+      div.className = "modal-msg " + skin.cls + (isMine ? " mine" : "") + (msg.ctx.isHost ? " from-host" : "") + (msg.ctx.isDecision ? " critical" : "");
+      div.dataset.msgId = msg.id;
+      const timeStr = formatMsgTime(msg.ms);
+      const safeBody = highlightEscaped(escapeHtml(msg.text || ""), roomFilter.query);
+      const bookmarked = !!bookmarkMap[msg.id];
+      div.innerHTML = `
+        <div class="msg-head">
+          <span class="msg-avatar" style="background:${skin.bg};color:${skin.fg}">${skin.emoji}</span>
+          <strong class="msg-sender">${escapeHtml(senderName)}</strong>
+          <span class="msg-role">${escapeHtml(roleLabel)}</span>
+          ${msg.ctx.isHost ? '<span class="msg-badge host">대표 지시</span>' : ""}
+          ${msg.ctx.isDecision ? '<span class="msg-badge critical">결정·승인</span>' : ""}
+          ${timeStr ? `<span class="msg-time">${escapeHtml(timeStr)}</span>` : ""}
+          <span class="msg-actions">
+            <button type="button" class="msg-act${bookmarked ? " bookmarked" : ""}" data-action="bookmark" data-id="${escapeHtml(msg.id)}" title="${bookmarked ? "북마크 해제" : "북마크"}" aria-label="북마크" aria-pressed="${bookmarked ? "true" : "false"}">${bookmarked ? "★" : "☆"}</button>
+            <button type="button" class="msg-act" data-action="copy" data-id="${escapeHtml(msg.id)}" title="메시지 복사" aria-label="메시지 복사">⧉</button>
+          </span>
+        </div>
+        <div class="msg-body">${safeBody}</div>
+      `;
+      return div;
+    }
+
+    function updateRoomResultNote(shown, total) {
+      const note = document.getElementById("roomResultNote");
+      if (!note) return;
+      const filtering = roomFilter.type !== "all" || roomFilter.member || roomFilter.query;
+      if (!filtering) { note.hidden = true; note.textContent = ""; return; }
+      const parts = [];
+      if (roomFilter.type !== "all") {
+        const labelMap = { host: "대표 지시", decision: "결정·승인", link: "링크 요청", report: "실적·보고", bookmark: "☆ 북마크" };
+        parts.push(labelMap[roomFilter.type] || roomFilter.type);
+      }
+      if (roomFilter.member) parts.push("@" + roomFilter.member);
+      if (roomFilter.query) parts.push(`"${roomFilter.query}"`);
+      note.textContent = `필터 ${parts.join(" · ")} — ${shown}/${total}건 표시 (불러온 최신 ${total}건 기준 · Firestore 추가 읽기 0)`;
+      note.hidden = false;
+    }
+
+    function isNearBottom() {
+      return (modalMessages.scrollHeight - modalMessages.scrollTop - modalMessages.clientHeight) < 140;
+    }
+    function updateJumpLatest() {
+      const btn = document.getElementById("jumpLatestBtn");
+      if (!btn) return;
+      const show = !isNearBottom() && modalMessages.scrollHeight > modalMessages.clientHeight + 40;
+      btn.classList.toggle("show", show);
+    }
+
+    function renderFilteredMessages(autoScroll) {
+      modalMessages.innerHTML = "";
+      if (!allMessages.length) {
         modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#9aa3b8;">아직 대화가 없어요.</div>`;
+        updateRoomResultNote(0, 0);
+        updateJumpLatest();
         return;
       }
-      modalMessages.innerHTML = "";
+      const list = allMessages.filter(msgMatchesFilter);
+      if (!list.length) {
+        modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#9aa3b8; text-align:center; line-height:1.6;">조건에 맞는 메시지가 없어요.<br>필터나 검색어를 바꿔 보세요.</div>`;
+      } else {
+        const frag = document.createDocumentFragment();
+        list.forEach((msg) => frag.appendChild(buildMessageElement(msg)));
+        modalMessages.appendChild(frag);
+      }
+      updateRoomResultNote(list.length, allMessages.length);
+      if (autoScroll && chatModalOverlay.classList.contains("open")) {
+        requestAnimationFrame(() => { scrollMessagesToBottom(); updateJumpLatest(); });
+      } else {
+        updateJumpLatest();
+      }
+    }
+
+    function renderMessages(snap) {
+      allMessages = [];
+      latestMessages = [];
+      if (snap.empty) {
+        renderFilteredMessages(true);
+        return;
+      }
       // Firestore 반환 순서만 믿지 않고 timestampValue/문자열 모두 파싱해 시각 오름차순으로 다시 세운다.
       // (예전에 stringValue로 들어간 createdAt이 항상 맨 아래에 붙던 문제 방어)
       const docs = snap.docs.slice().map((docSnap, i) => {
@@ -1960,38 +2303,20 @@
         const ms = toMillis(data.createdAt);
         return { docSnap, data, ms: Number.isFinite(ms) ? ms : 0, i };
       }).sort((a, b) => (a.ms - b.ms) || (a.i - b.i));
-      docs.forEach(({ docSnap, data: m }) => {
-        latestMessages.push({ sender: m.sender || "익명", text: m.text || "" });
-        const div = document.createElement("div");
-        const senderName = m.sender || "익명";
-        const isMine = senderName === "우립" || m.role === "host";
-        // 막내(신입사원): sender에 '막내' 또는 '신입'이 들어오면 전용 말풍선·배지(틸 톤)
-        const isMaknae = senderName.indexOf("막내") !== -1 || senderName.indexOf("신입") !== -1;
-        // 순이(주임): sender에 '순이'가 들어오거나 role이 intern·staff면 전용 말풍선·배지
-        const isSooni = !isMaknae && (senderName.indexOf("순이") !== -1 || m.role === "intern" || m.role === "staff");
-        // 쪼꼬미(부사수): sender에 '쪼꼬미'가 들어오면 전용 말풍선·배지
-        const isChocomi = senderName.indexOf("쪼꼬미") !== -1;
-        const roleLabel = isMine ? "대표" : isMaknae ? "신입사원" : isSooni ? "주임" : isChocomi ? "부사수" : senderName.indexOf("찰떡이") !== -1 ? "전략실장" : senderName.indexOf("제미나이") !== -1 ? "과장" : senderName.indexOf("피클") !== -1 ? "부대표" : "AI 에이전트";
-        const skin = resolveSenderSkin(senderName, m.role, { isMine, isSooni, isChocomi, isMaknae });
-        div.className = "modal-msg " + skin.cls + (isMine ? " mine" : "");
-        div.innerHTML = `
-          <div class="msg-head">
-            <span class="msg-avatar" style="background:${skin.bg};color:${skin.fg}">${skin.emoji}</span>
-            <strong class="msg-sender">${escapeHtml(senderName)}</strong>
-            <span class="msg-role">${escapeHtml(roleLabel)}</span>
-          </div>
-          <div class="msg-body">${escapeHtml(m.text || "")}</div>
-        `;
-        modalMessages.appendChild(div);
+      docs.forEach(({ docSnap, data: m, ms }) => {
+        const sender = m.sender || "익명";
+        const text = m.text || "";
+        const msg = { id: docSnap.id, sender, role: m.role || "", text, ms };
+        msg.ctx = classifyMessage(msg);
+        allMessages.push(msg);
+        latestMessages.push({ sender, text });
       });
-      if (chatModalOverlay.classList.contains("open")) {
-        scrollMessagesToBottom();
-      }
+      renderFilteredMessages(true);
     }
 
     function handleMsgError(err) {
       console.error("Firestore onSnapshot error:", err);
-      modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#ef4444;">대화 연결 오류: ${escapeHtml(err.message)}</div>`;
+      modalMessages.innerHTML = `<div style="margin:auto; font-size:12px; color:#ef4444;">대화 연결 오류: ${escapeHtml(String(err && err.message ? err.message : err))}</div>`;
     }
 
     // 읽기 한도(무료 5만 건/일) 절약: 회의실을 열었을 때만, 화면이 보일 때만 리스너를 붙인다.
@@ -2002,10 +2327,163 @@
     function stopMsgListener() {
       if (msgUnsub) { msgUnsub(); msgUnsub = null; }
     }
+    // 탭이 화면 밖(비활성)이면 리스너 해제, 돌아오면 (회의실이 열려 있을 때) 재구독.
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopMsgListener();
-      else if (chatModalOverlay.classList.contains("open")) startMsgListener();
+      if (document.hidden) {
+        stopMsgListener();
+      } else if (chatModalOverlay.classList.contains("open") && !msgUnsub) {
+        startMsgListener();
+      }
     });
+    window.addEventListener("pageshow", () => {
+      if (!document.hidden && chatModalOverlay.classList.contains("open") && !msgUnsub) startMsgListener();
+    });
+
+    // ===== 회의실 필터·검색·북마크 UI 바인딩 (모두 클라이언트 처리 · Firestore 추가 읽기 0건) =====
+    function bindRoomFilterUI() {
+      const filterChips = document.getElementById("roomFilterChips");
+      const memberChips = document.getElementById("roomMemberChips");
+      const searchInput = document.getElementById("roomSearchInput");
+      const searchClear = document.getElementById("roomSearchClear");
+      const jumpBtn = document.getElementById("jumpLatestBtn");
+
+      if (memberChips) {
+        const members = ["우립", "피클", "찰떡이", "제미나이", "순이", "쪼꼬미", "막내"];
+        memberChips.innerHTML = "";
+        members.forEach((name) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "rf-chip";
+          b.dataset.member = name;
+          b.textContent = "@" + name;
+          b.addEventListener("click", () => {
+            roomFilter.member = roomFilter.member === name ? "" : name;
+            memberChips.querySelectorAll(".rf-chip").forEach((c) => c.classList.toggle("active", c.dataset.member === roomFilter.member));
+            renderFilteredMessages(false);
+          });
+          memberChips.appendChild(b);
+        });
+      }
+      if (filterChips) {
+        filterChips.querySelectorAll(".rf-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const t = chip.dataset.filter || "all";
+            roomFilter.type = ROOM_FILTER_TYPES.indexOf(t) === -1 ? "all" : t;
+            filterChips.querySelectorAll(".rf-chip").forEach((c) => c.classList.toggle("active", c === chip));
+            renderFilteredMessages(false);
+          });
+        });
+      }
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          roomFilter.query = searchInput.value.trim();
+          if (searchClear) searchClear.hidden = !roomFilter.query;
+          renderFilteredMessages(false);
+        });
+      }
+      if (searchClear) {
+        searchClear.addEventListener("click", () => {
+          if (searchInput) searchInput.value = "";
+          roomFilter.query = "";
+          searchClear.hidden = true;
+          renderFilteredMessages(false);
+          if (searchInput) searchInput.focus();
+        });
+      }
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => {
+          modalMessages.scrollTo({ top: modalMessages.scrollHeight, behavior: "smooth" });
+        });
+      }
+      modalMessages.addEventListener("scroll", updateJumpLatest, { passive: true });
+      modalMessages.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const msg = allMessages.find((x) => x.id === id);
+        if (!msg) return;
+        if (btn.dataset.action === "copy") {
+          const text = msg.text || "";
+          let ok = false;
+          try { await navigator.clipboard.writeText(text); ok = true; } catch (err) { ok = false; }
+          if (!ok) {
+            const ta = document.createElement("textarea");
+            ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+            document.body.removeChild(ta);
+          }
+          showToast(ok ? "메시지를 복사했어요." : "복사가 막혔어요. 길게 눌러 복사해 주세요.");
+        } else if (btn.dataset.action === "bookmark") {
+          if (bookmarkMap[id]) delete bookmarkMap[id];
+          else bookmarkMap[id] = { sender: msg.sender, text: msg.text, ms: msg.ms };
+          saveBookmarkMap();
+          renderFilteredMessages(false);
+          showToast(bookmarkMap[id] ? "★ 북마크에 저장했어요." : "☆ 북마크를 해제했어요.");
+        }
+      });
+    }
+    bindRoomFilterUI();
+
+    // ===== 통합 내비게이션 (회의실 / 오늘 할 일 / 자기평가 / 대시보드) =====
+    function setOfficeNavActive(key) {
+      document.querySelectorAll(".office-nav .onav-btn[data-nav]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.nav === key);
+      });
+    }
+    window.officeNavGo = function(tab) {
+      const key = tab === "evals" ? "evals" : "tasks";
+      setOfficeNavActive(key);
+      setDailyTab(key);
+      const sec = document.getElementById("dailyBoardSection");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    // ===== 상단 미니 KPI 스트립 (dashboard.json 정적 로드 · Firestore 읽기 0건) =====
+    async function loadKpiStrip() {
+      const box = document.getElementById("kpiScroll");
+      if (!box) return;
+      try {
+        const res = await fetch("dashboard.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const d = await res.json();
+        const s = d.summary || {};
+        const ch = d.channels || [];
+        const yt = ch.find((c) => c.id === "youtube_roblox") || {};
+        const th = ch.find((c) => c.id === "threads") || {};
+        const ti = ch.find((c) => c.id === "tistory") || {};
+        const ytv = (yt.videos || []).find((v) => v.no === 1) || {};
+        const fmt = (v) => (Number(v) >= 10000 ? (Number(v) / 10000).toFixed(1) + "만" : Number(v).toLocaleString("ko-KR"));
+        const ytViews = ytv.views != null ? ytv.views : s.youtube_views_total;
+        const ytSubs = (yt.metrics && yt.metrics.subscribers != null) ? yt.metrics.subscribers : "—";
+        const thFollowers = (th.metrics && th.metrics.followers != null) ? th.metrics.followers : (s.threads_followers != null ? s.threads_followers : "—");
+        const thViews = (th.metrics && th.metrics.views_30d != null) ? th.metrics.views_30d : (s.threads_views_30d || 0);
+        const tiPosts = (ti.metrics && ti.metrics.posts != null) ? ti.metrics.posts : (s.tistory_posts != null ? s.tistory_posts : "—");
+        const gTotal = s.giveaway_entries_total != null ? s.giveaway_entries_total : "—";
+        const gWon = s.giveaway_won != null ? s.giveaway_won : 0;
+        const gPending = s.giveaway_pending != null ? s.giveaway_pending : 0;
+        const chips = [
+          `<span class="kpi-chip"><span class="kpi-ic">▶</span>유튜브 1호 <b>${fmt(ytViews)}회</b><span class="kpi-sub">구독 ${ytSubs}명</span></span>`,
+          `<span class="kpi-chip"><span class="kpi-ic">🧵</span>스레드 <b>${thFollowers}명</b><span class="kpi-sub">30일 ${fmt(thViews)}회</span></span>`,
+          `<span class="kpi-chip"><span class="kpi-ic">📝</span>티스토리 <b>${tiPosts}편</b><span class="kpi-sub">발행 누적</span></span>`,
+          `<span class="kpi-chip"><span class="kpi-ic">🎁</span>경품 <b>${gTotal}건</b><span class="kpi-sub">당첨 ${gWon} · 대기 ${gPending}</span></span>`,
+          `<span class="kpi-chip"><span class="kpi-ic">🛍</span>스토어 <b>검로드 4종</b><span class="kpi-sub">크몽 2건 심사 대기</span></span>`,
+          `<span class="kpi-chip kpi-chip-more">📊 대시보드에서 더 보기 →</span>`
+        ];
+        box.innerHTML = chips.join("");
+      } catch (e) {
+        box.innerHTML = `<span class="kpi-chip kpi-chip-more">📊 통합 대시보드에서 최신 지표 보기 →</span>`;
+      }
+    }
+    loadKpiStrip();
+
+    // ?room=office-main 같은 회의실 링크로 바로 들어오면 회의실을 자동으로 연다.
+    (function autoOpenRoomFromQuery() {
+      try {
+        const room = new URLSearchParams(location.search).get("room");
+        if (room) setTimeout(() => window.openChatModal(), 60);
+      } catch (e) {}
+    })();
 
     // Gemini API Integration
     const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
