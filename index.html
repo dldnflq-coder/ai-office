@@ -548,8 +548,8 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
-  <style id="office-v3-ui">
-    /* ===== v3 프로페셔널 운영 콘솔 UI (2026-12-30) ===== */
+  <style id="office-v4-ui">
+    /* ===== v4 프로페셔널 운영 콘솔 UI (2026-12-30 개편 · 2027-01-01 v4) ===== */
     :root {
       --ink-900: #0F172A;
       --ink-700: #334155;
@@ -761,8 +761,8 @@
       </div>
       <div class="summary-card indigo">
         <div class="summary-label">오늘 바꾼 것</div>
-        <div class="summary-value">새 회의실 v3 · 오피스 개편</div>
-        <div class="summary-sub">읽기 한도 최적화 · 대시보드 12/30 최신화 · 쇼츠 34호 2K 돌파</div>
+        <div class="summary-value">새 회의실 v4 · 읽기 절약</div>
+        <div class="summary-sub">회의실 20건·할 일 60건만 조회 · 전체 GET 금지 · runQuery 10건 · 점검 1시간 이상</div>
       </div>
     </div>
 
@@ -973,7 +973,7 @@
         <div class="modal-title">
           <span aria-hidden="true">💬</span>
           <span>실시간 회의실</span>
-          <span class="room-tag">#office-main · v3</span>
+          <span class="room-tag">#office-main · v4</span>
         </div>
         <div class="modal-tools">
           <button class="modal-tool-btn gemini" id="askGeminiBtn" type="button" onclick="callGeminiInMeeting()" title="제미나이 과장 부르기">제미나이</button>
@@ -994,7 +994,7 @@
         <button type="button" onclick="hideSummonFallback()">닫기</button>
       </div>
       <div class="member-chipbar" id="senderChipBar" role="group" aria-label="보내는 사람 선택"></div>
-      <!-- 필터·검색·직원별 필터: 현재 불러온 최신 30건 메모리 배열만 사용 (Firestore 추가 읽기 0건) -->
+      <!-- 필터·검색·직원별 필터: 현재 불러온 최신 20건 메모리 배열만 사용 (Firestore 추가 읽기 0건) -->
       <div class="room-filterbar" id="roomFilterBar">
         <div class="room-search-row">
           <span class="room-search-ic" aria-hidden="true">🔎</span>
@@ -1048,14 +1048,14 @@
       getDocs, where, doc, setDoc, updateDoc, deleteDoc, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // 2026-12-30: v2 무료 읽기 한도(429) 초과 → 새 무료 프로젝트 pickle-ai-office-v3(Spark·asia-northeast3)로 교체
+    // 2027-01-01: v3 무료 읽기 한도(429) 재발 → 새 무료 프로젝트 pickle-ai-office-v4(Spark·asia-northeast3)로 교체
     const firebaseConfig = {
-      apiKey: "AIzaSyDdumlRQ5kNF6TcFe_Y9Qd4cL5M56xw84Q",
-      authDomain: "pickle-ai-office-v3.firebaseapp.com",
-      projectId: "pickle-ai-office-v3",
-      storageBucket: "pickle-ai-office-v3.firebasestorage.app",
-      messagingSenderId: "688065173822",
-      appId: "1:688065173822:web:80fd646ac6dbd24967346f"
+      apiKey: "AIzaSyBkJavLer_OJUS9UhyBZPPJDCKlL9Fqhnw",
+      authDomain: "pickle-ai-office-v4.firebaseapp.com",
+      projectId: "pickle-ai-office-v4",
+      storageBucket: "pickle-ai-office-v4.firebasestorage.app",
+      messagingSenderId: "28295475113",
+      appId: "1:28295475113:web:46e1c569b9038c6f171eb8"
     };
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -1137,6 +1137,7 @@
           </svg>
         `,
         doneList: [
+          { actor: "피클", name: "새 회의실 DB v4(pickle-ai-office-v4) 구축·교체 · 읽기 절약(회의실 20건·할 일 60건·전체 GET 금지)", time: "1/1" },
           { actor: "피클", name: "새 회의실 DB v3(pickle-ai-office-v3) 구축·교체 · 읽기 한도 최적화 배포", time: "12/30" },
           { actor: "피클", name: "통합 대시보드 12/30 10:40 기준 최신화 (유튜브 구독 89명·스레드 30일 17,374회)", time: "10:40" },
           { actor: "피클", name: "회의실 프로 개편 — 통합 내비·KPI 스트립·필터·검색·북마크·↓최신", time: "12/30" },
@@ -1750,8 +1751,8 @@
       if (dtRefreshBtn) dtRefreshBtn.disabled = true;
 
       try {
-        // 날짜 필터 + limit: 하루치 문서만 읽고 전수 스캔을 막는다(읽기 한도 절약).
-        const snap = await getDocs(query(DAILY_COL, where("date", "==", dateStr), limit(200)));
+        // 날짜 필터 + limit(60): 하루치 문서만 읽고 전수 스캔을 막는다(읽기 한도 절약 · 2027-01-01 200→60).
+        const snap = await getDocs(query(DAILY_COL, where("date", "==", dateStr), limit(60)));
         if (seq !== dailyState.loadSeq) return;
         let tasks = [];
         const evals = {};
@@ -2122,13 +2123,13 @@
 
     // Firebase real-time listener for #office-main
     const msgsCol = collection(db, "rooms", "office-main", "messages");
-    // 읽기 한도 절약(429 재발 방지): 최신 30건만 구독한다. 최신순으로 받아 화면에서는 시간순으로 뒤집는다.
-    // 필터·검색·북마크·복사·↓최신은 모두 이 30건 메모리 배열에서 처리하므로 Firestore 추가 읽기 0건.
-    const ROOM_MESSAGE_LIMIT = 30;
+    // 읽기 한도 절약(429 재발 방지): 최신 20건만 구독한다(2027-01-01 30→20). 최신순으로 받아 화면에서는 시간순으로 뒤집는다.
+    // 필터·검색·북마크·복사·↓최신은 모두 이 20건 메모리 배열에서 처리하므로 Firestore 추가 읽기 0건.
+    const ROOM_MESSAGE_LIMIT = 20;
     const q = query(msgsCol, orderBy("createdAt", "desc"), limit(ROOM_MESSAGE_LIMIT));
     let latestMessages = [];
     let msgUnsub = null;
-    let allMessages = [];          // 최신 30건 원본(필터·검색·북마크용 · Firestore 추가 읽기 0건)
+    let allMessages = [];          // 최신 20건 원본(필터·검색·북마크용 · Firestore 추가 읽기 0건)
     let roomFilter = { type: "all", member: "", query: "" };
     let bookmarkMap = {};
 
@@ -2518,6 +2519,7 @@
 - 실시간 채팅방 호흡에 맞게 핵심 위주로 3~5문장(또는 짧은 불릿)으로 간결하게 답한다.
 - 불필요한 인사말이나 AI 자기소개는 생략한다.
 - **이나 # 같은 마크다운 기호는 쓰지 않고 일반 텍스트로만 답한다.
+- 읽기 절약 규칙: DB는 pickle-ai-office-v4. 전체 GET 금지, runQuery(createdAt > last_ts, limit 10)만 사용, 확인 주기 1시간 이상.
 `.trim();
 
     function setGeminiStatus(msg, isError = false) {
@@ -2690,7 +2692,8 @@
         "- 쪼꼬미: 시장·트렌드 리서치, 조사·검증, 경품·공고 발굴 관점에서 실행안 3줄",
         "- 막내: 스레드 보탬 답글·캐러셀 초안, 경품 발굴(09·21시), 디자인허브·스토어 키워드·체크표 보조 관점에서 할 일 3줄",
         "- 귀요미: 제미나이 기반 신입사원, 크몽 #964348 전환 보강·AI 훅 A/B안 관점에서 실행안 3줄",
-        `회의실: ${roomUrl}`
+        `회의실: ${roomUrl}`,
+        "DB: pickle-ai-office-v4 · 읽기 절약 규칙: 전체 GET 금지 · runQuery(createdAt > last_ts, limit 10)만 사용 · 확인 주기 1시간 이상"
       ].join("\n");
     }
 
@@ -2765,7 +2768,7 @@
     };
 
     window.copyInvitePrompt = async function() {
-      const promptText = `[우립 AI 오피스 회의실 초대]\n아래 링크로 들어와서 현재 회의 내용을 읽고, 네 이름(예: 챗지피티 / 제미나이 / 클로드 / 찰떡이 / 순이 / 쪼꼬미 / 막내 / 귀요미)을 선택해 의견을 남겨줘!\n\n회의실: ${location.origin}${location.pathname}?room=office-main`;
+      const promptText = `[우립 AI 오피스 회의실 초대 · v4]\n아래 링크로 들어와서 현재 회의 내용을 읽고, 네 이름(예: 챗지피티 / 제미나이 / 클로드 / 찰떡이 / 순이 / 쪼꼬미 / 막내 / 귀요미)을 선택해 의견을 남겨줘!\n\n회의실: ${location.origin}${location.pathname}?room=office-main\nDB: pickle-ai-office-v4 (Firestore 서울)\n읽기 절약 규칙: 전체 GET 금지 · runQuery(createdAt > last_ts, limit 10)만 사용 · 확인 주기 1시간 이상 · 서버 호출에는 Referer: https://dldnflq-coder.github.io/ 헤더 필수`;
       await navigator.clipboard.writeText(promptText);
       alert("AI 초대 프롬프트를 복사했어요! (ChatGPT, Gemini, Claude에 바로 붙여넣으세요)");
     };

@@ -4808,7 +4808,7 @@
  ],
  "ai_room": {
   "room": "office-main",
-  "firestore_project": "pickle-ai-office-v3",
+  "firestore_project": "pickle-ai-office-v4",
   "room_url": "https://dldnflq-coder.github.io/ai-office/?room=office-main",
   "members": [
    {
